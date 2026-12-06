@@ -1,0 +1,129 @@
+Model Variant,Query Length Category,Query Length,API ID,Host,cluster_id,Mean Combined Energy (Wh),Mean Combined Carbon (gCO2e),"Mean Combined Water (Site & Source, mL)",Artificial Analysis Intelligence Index,First Answer Token (s),Median Tokens/s,retained_days,intelligence_days,last_retained_date,objective_set,eligible_models,best_objectives_in_scenario
+Llama 4 Maverick,Short,300,us.meta.llama4-maverick-17b-instruct-v1:0,AWS,C1,0.048045703,0.015609114,0.2505395362641676,36.0,0.52,270.0,191,191,2026-10-20,energy_quality_latency,72,Mean Combined Energy (Wh)
+Llama 3.1 8B,Short,300,meta.llama3-1-8b-instruct-v1:0,AWS,C1,0.048848978,0.016048548,0.2547100368904448,17.0,0.26,227.0,191,186,2026-10-20,energy_quality_latency,72,First Answer Token (s)
+GPT-4.1 nano,Short,300,gpt-4.1-nano-2025-04-14,Azure,C1,0.1932772210956771,0.066093941,0.8074490271211058,27.0,0.43,118.0,191,184,2026-10-20,energy_quality_latency,72,
+Llama 3.3 70B,Short,300,us.meta.llama3-3-70b-instruct-v1:0,AWS,C1,0.23984139304440016,0.07897003450000001,1.246889957613265,28.0,0.45,177.0,192,192,2026-10-20,energy_quality_latency,72,
+Llama 3.1 70B Latency Optimized,Short,300,us.meta.llama3-1-70b-instruct-v1:0,AWS,C1,0.2559923752437514,0.078362107,1.307249638058411,23.0,0.29,153.0,191,152,2026-10-20,energy_quality_latency,72,
+Grok 3 mini Reasoning (high) Fast,Short,300,grok-3-mini-fast-beta,xAI,C3,0.3635543843104159,0.1399684379595101,1.2295409277378269,57.0,11.33,187.0,191,191,2026-10-20,energy_quality_latency,72,
+GPT-4.1 mini,Short,300,gpt-4.1-mini-2025-04-14,Azure,C2,0.543657211589397,0.18780098097103293,2.4058094621624733,42.0,0.495,72.0,192,191,2026-10-20,energy_quality_latency,72,
+Gemini 2.5 Flash (Vertex),Short,300,google/gemini-2.5-flash,Google,C3,0.5702542602389614,0.1317287341152001,0.7842304000900947,51.0,7.26,272.0,191,191,2026-10-20,energy_quality_latency,72,
+Llama 3.1 405B Latency Optimized,Short,300,us.meta.llama3-1-405b-instruct-v1:0,AWS,C2,0.7408791307478675,0.22611681981427134,3.9099000864445514,26.0,0.28,91.0,192,185,2026-10-20,energy_quality_latency,72,
+GPT-4.1,Short,300,gpt-4.1-2025-04-14,Azure,C2,0.792362935872122,0.27160414873418215,3.5262662164726253,43.0,0.565,104.0,192,192,2026-10-20,energy_quality_latency,72,
+o3,Short,300,o3-2025-04-16,Azure,C3,1.3912244948936254,0.47568660165313653,5.925047352667077,65.0,4.51,191.2,188,166,2026-10-20,energy_quality_latency,72,
+Mistral Large 2 (Nov),Short,300,Mistral-Large-2411,Azure,C2,1.5545905022992244,0.5484595292111663,5.300931528482884,27.0,0.38,41.4,37,28,2025-10-20,energy_quality_latency,72,
+Mistral Large 2 (Azure),Short,300,Mistral-Large-2411,Azure,C2,1.653849597782309,0.5623088633297153,7.620900091503042,27.0,0.37,39.0,96,80,2026-02-15,energy_quality_latency,72,
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 52,Short,300,deepseek-chat,DeepSeek,C4,2.548320754109416,1.5289924524656495,17.738559786589413,52.0,1.23,30.0,33,33,2026-01-06,energy_quality_latency,72,
+GPT-5.1 (high),Short,300,gpt-5.1-2025-11-13,Azure,C3,2.822666617855708,0.9597066500849389,13.034671203169394,70.0,11.4,99.0,2,2,2025-11-21,energy_quality_latency,72,Artificial Analysis Intelligence Index
+Llama 4 Maverick,Medium,1000,us.meta.llama4-maverick-17b-instruct-v1:0,AWS,C1,0.1552094050417171,0.048149252,0.8168255587723218,19.0,0.53,221.0,227,227,2026-05-18,energy_quality_latency,72,Mean Combined Energy (Wh)
+Llama 3.1 8B,Medium,1000,meta.llama3-1-8b-instruct-v1:0,AWS,C1,0.1658776257257631,0.050722179,0.7074564697814909,12.0,0.28,200.0,227,222,2026-05-18,energy_quality_latency,72,First Answer Token (s)
+Llama 3.2 11B (Vision),Medium,1000,us.meta.llama3-2-11b-instruct-v1:0,AWS,C1,0.2694854691542195,0.082706066,1.349129650207677,16.0,0.39,148.0,227,180,2026-10-20,energy_quality_latency,72,
+Llama 3.1 70B Latency Optimized,Medium,1000,us.meta.llama3-1-70b-instruct-v1:0,AWS,C1,0.9353276547516166,0.28059829642548495,4.7233034596496015,23.0,0.32,127.0,226,187,2026-05-18,energy_quality_latency,72,
+Grok 3 mini Reasoning (high) Fast,Medium,1000,grok-3-mini-fast-beta,xAI,C3,0.9371387374222944,0.3607984139075832,3.1694032099621987,32.0,11.42,184.0,227,227,2026-05-18,energy_quality_latency,72,
+GPT-4o (Nov),Medium,1000,gpt-4o-2024-11-20,Azure,C2,1.7885884573065223,0.6088771740558342,7.789805677667467,27.0,0.48,136.15,228,202,2026-10-20,energy_quality_latency,72,
+GPT-5.1,Medium,1000,gpt-5.1-2025-11-13,Azure,C3,2.581522491266131,0.8777176470304846,11.92110207573967,43.0,0.825,82.5,2,2,2025-11-21,energy_quality_latency,72,
+Claude 3.7 Sonnet,Medium,1000,claude-3-7-sonnet-20250219,Anthropic,C3,3.0794557448156663,1.116252175364818,10.98147376266864,50.0,16.045,72.0,72,66,2025-11-27,energy_quality_latency,72,
+o3,Medium,1000,o3-2025-04-16,Azure,C3,4.149299354066256,1.4156708609875999,18.365974402717914,65.0,11.855,184.9,222,200,2026-05-18,energy_quality_latency,72,
+Mistral Large 2 (Nov),Medium,1000,Mistral-Large-2411,Azure,C2,5.250219028095978,1.8522772731122608,17.90249685451756,27.0,0.45,39.1,35,26,2025-10-20,energy_quality_latency,72,
+GPT-5.1 (high),Medium,1000,gpt-5.1-2025-11-13,Azure,C3,5.553337536890949,1.888134762542924,25.64451941142856,70.0,19.46,126.0,1,1,2025-11-20,energy_quality_latency,72,Artificial Analysis Intelligence Index
+Claude 4.1 Opus,Medium,1000,claude-opus-4-1-20250805,Anthropic,C4,5.605616862536738,1.6816850587610215,29.585855735536008,59.0,9.125,40.0,172,54,2026-05-18,energy_quality_latency,72,
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 52,Medium,1000,deepseek-chat,DeepSeek,C4,8.21434086257791,4.928604517546745,57.17905654666515,52.0,1.315,29.0,34,34,2026-01-06,energy_quality_latency,72,
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 46,Medium,1000,deepseek-chat,DeepSeek,C4,8.94705515669636,5.368233094017816,62.27939420696532,46.0,1.25,27.0,96,96,2026-01-06,energy_quality_latency,72,
+Llama 4 Maverick,Long,1500,us.meta.llama4-maverick-17b-instruct-v1:0,AWS,C1,0.26145511568793567,0.08928009149999999,1.368923673160376,18.0,0.92,207.9,176,176,2026-05-18,energy_quality_latency,70,Mean Combined Energy (Wh)
+Llama 3.1 8B,Long,1500,meta.llama3-1-8b-instruct-v1:0,AWS,C1,0.39829346524193404,0.12143244781012505,1.520739080495661,12.0,0.54,119.0,174,170,2026-05-18,energy_quality_latency,70,First Answer Token (s)
+GPT-4.1 nano,Long,1500,gpt-4.1-nano-2025-04-14,Azure,C1,0.8251771939825068,0.2809935191701961,3.523958083514429,13.0,0.65,121.5,176,169,2026-05-18,energy_quality_latency,70,
+Grok 3 mini Reasoning (high) Fast,Long,1500,grok-3-mini-fast-beta,xAI,C3,1.4784279486213363,0.5691947602192146,5.000043322237358,32.0,12.235,174.0,176,176,2026-10-20,energy_quality_latency,70,
+GPT-5 mini (minimal),Long,1500,gpt-5-mini-2025-08-07,Azure,C2,2.4617566494010745,0.8408769591506556,10.679544632125872,21.0,1.22,74.0,173,172,2026-10-20,energy_quality_latency,70,
+GPT-4.1 mini,Long,1500,gpt-4.1-mini-2025-04-14,Azure,C2,2.561827248,0.8867058943674903,10.890198529553292,23.0,0.79,70.7,175,174,2026-05-18,energy_quality_latency,70,
+Gemini 2.5 Pro (AI Studio),Long,1500,gemini-2.5-pro,Google,C3,3.023298349471802,0.6983819187279865,4.157728647576361,35.0,32.24,141.0,177,177,2026-10-20,energy_quality_latency,70,
+GPT-5.1,Long,1500,gpt-5.1-2025-11-13,Azure,C3,3.8189026123949374,1.2984268882142789,17.635146706523766,43.0,0.85,96.0,1,1,2025-11-20,energy_quality_latency,70,
+Claude 3.7 Sonnet,Long,1500,claude-3-7-sonnet-20250219,Anthropic,C3,5.495368829599817,1.9298452081639992,18.159044693908747,50.0,19.655,62.0,68,62,2025-11-27,energy_quality_latency,70,
+Claude 4 Opus,Long,1500,claude-opus-4-20250514,Anthropic,C4,10.61855857185239,3.3086791621336893,55.233932445594895,54.0,11.2,32.0,179,75,2026-10-20,energy_quality_latency,70,
+Claude 4.1 Opus,Long,1500,claude-opus-4-1-20250805,Anthropic,C4,11.827193189254874,3.5481579567764623,62.42268068763415,59.0,11.879999999999999,31.0,126,20,2026-10-20,energy_quality_latency,70,
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 52,Long,1500,deepseek-chat,DeepSeek,C4,12.702070748040994,7.621242448824596,88.41761423253682,52.0,2.33,28.0,5,5,2025-12-19,energy_quality_latency,70,
+GPT-5.1 (high),Long,1500,gpt-5.1-2025-11-13,Azure,C3,13.791885583295285,4.689241098320397,63.688957354288576,70.0,48.53,153.0,1,1,2025-11-20,energy_quality_latency,70,Artificial Analysis Intelligence Index
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 46,Long,1500,deepseek-chat,DeepSeek,C4,14.08809327903294,8.452855967419762,98.06555336732322,46.0,2.295,26.0,62,62,2025-12-19,energy_quality_latency,70,
+Llama 4 Maverick,Extra Long,2000,us.meta.llama4-maverick-17b-instruct-v1:0,AWS,C1,0.5120450115823223,0.15361350347469666,2.702519671656593,18.0,2.745,143.0,6,6,2026-05-18,energy_quality_latency,47,Mean Combined Energy (Wh)
+GPT-5 nano (minimal),Extra Long,2000,gpt-5-nano-2025-08-07,Azure,C1,0.9676648590833206,0.329006052088329,4.468538081409762,14.0,2.6500000000000004,147.5,6,6,2026-05-18,energy_quality_latency,47,
+Llama 3.2 11B (Vision),Extra Long,2000,us.meta.llama3-2-11b-instruct-v1:0,AWS,C1,1.5843081489554711,0.47529244468664134,8.361811640908138,9.0,2.335,40.0,6,6,2026-05-18,energy_quality_latency,47,
+GPT-5 mini (minimal),Extra Long,2000,gpt-5-mini-2025-08-07,Azure,C2,2.582237422255961,0.8779607235670267,11.924403524917704,21.0,2.7199999999999998,96.0,6,6,2026-05-18,energy_quality_latency,47,
+GPT-5 nano (medium),Extra Long,2000,gpt-5-nano-2025-08-07,Azure,C3,2.8555681817186747,0.9708931817036641,13.186605923769303,26.0,33.96,146.0,6,6,2026-05-18,energy_quality_latency,47,
+Gemini 2.5 Pro (AI Studio),Extra Long,2000,gemini-2.5-pro,Google,C3,3.1254691656520732,0.7219833772656289,4.298236953497668,35.0,28.384999999999998,108.0,6,6,2026-05-18,energy_quality_latency,47,
+Grok 3 mini Reasoning (high),Extra Long,2000,grok-3-mini-beta,xAI,C3,3.191856940381693,1.228864922121201,10.794860173023121,32.0,21.625,117.0,6,6,2026-05-18,energy_quality_latency,47,
+Grok 3 mini Reasoning (high) Fast,Extra Long,2000,grok-3-mini-fast-beta,xAI,C3,3.2267239916096155,1.2422887367697024,10.912780539623721,32.0,21.375,118.5,6,6,2026-05-18,energy_quality_latency,47,
+GPT-4.1 mini,Extra Long,2000,gpt-4.1-mini-2025-04-14,Azure,C2,3.3767479586057556,1.148094305974961,15.59333967925443,23.0,4.4399999999999995,84.5,6,6,2026-05-18,energy_quality_latency,47,
+o4-mini (high),Extra Long,2000,o4-mini-2025-04-16,Azure,C3,3.431009730774974,1.1665433085480212,15.843912792471574,33.0,16.18,136.0,6,6,2026-05-18,energy_quality_latency,47,
+GPT-5 mini (medium),Extra Long,2000,gpt-5-mini-2025-08-07,Azure,C3,4.600171228062045,1.564058217541095,21.242933563872228,39.0,12.114999999999998,73.5,6,6,2026-05-18,energy_quality_latency,47,
+GPT-5 mini (high),Extra Long,2000,gpt-5-mini-2025-08-07,Azure,C4,5.222358172329429,1.7756017785920062,24.116103988649833,41.0,29.285,104.5,6,6,2026-05-18,energy_quality_latency,47,
+GPT-4.1,Extra Long,2000,gpt-4.1-2025-04-14,Azure,C2,5.330557907999999,1.81238968872749,24.615754910973152,26.0,5.055,95.0,6,6,2026-05-18,energy_quality_latency,47,
+o3,Extra Long,2000,o3-2025-04-16,Azure,C3,6.726214781984352,2.2869130258746795,31.060698975377733,38.0,9.954999999999998,84.5,6,6,2026-05-18,energy_quality_latency,47,
+GPT-5 (medium),Extra Long,2000,gpt-5-2025-08-07,Azure,C3,11.58040306779018,3.937337043048661,53.47664702375965,42.0,30.055,68.0,6,6,2026-05-18,energy_quality_latency,47,
+Claude 4 Sonnet,Extra Long,2000,claude-sonnet-4-20250514,Anthropic,C3,13.318101026196178,3.995430308088584,70.29153531089226,39.0,10.385,41.0,6,6,2026-05-18,energy_quality_latency,47,
+Claude 4.5 Sonnet,Extra Long,2000,claude-sonnet-4-5-20250929,Anthropic,C3,13.359051570377202,4.00771547111316,70.50766797249608,43.0,15.995000000000001,41.0,6,6,2026-05-18,energy_quality_latency,47,
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 32,Extra Long,2000,deepseek-chat,DeepSeek,C2,15.05093817,9.030562903,104.76780294312512,32.0,2.26,32.0,3,3,2026-04-27,energy_quality_latency,47,First Answer Token (s)
+GPT-5 (high),Extra Long,2000,gpt-5-2025-08-07,Azure,C4,15.700346748876854,5.338117894618131,72.5019583796349,45.0,52.055,71.5,6,6,2026-05-18,energy_quality_latency,47,Artificial Analysis Intelligence Index
+Llama 4 Maverick,Short,300,us.meta.llama4-maverick-17b-instruct-v1:0,AWS,C1,0.048045703,0.015609114,0.2505395362641676,36.0,0.52,270.0,191,191,2026-10-20,carbon_water_quality_latency,72,"Mean Combined Carbon (gCO2e) | Mean Combined Water (Site & Source, mL)"
+Llama 3.1 8B,Short,300,meta.llama3-1-8b-instruct-v1:0,AWS,C1,0.048848978,0.016048548,0.2547100368904448,17.0,0.26,227.0,191,186,2026-10-20,carbon_water_quality_latency,72,First Answer Token (s)
+GPT-4.1 nano,Short,300,gpt-4.1-nano-2025-04-14,Azure,C1,0.1932772210956771,0.066093941,0.8074490271211058,27.0,0.43,118.0,191,184,2026-10-20,carbon_water_quality_latency,72,
+Llama 3.3 70B,Short,300,us.meta.llama3-3-70b-instruct-v1:0,AWS,C1,0.23984139304440016,0.07897003450000001,1.246889957613265,28.0,0.45,177.0,192,192,2026-10-20,carbon_water_quality_latency,72,
+Llama 3.1 70B Latency Optimized,Short,300,us.meta.llama3-1-70b-instruct-v1:0,AWS,C1,0.2559923752437514,0.078362107,1.307249638058411,23.0,0.29,153.0,191,152,2026-10-20,carbon_water_quality_latency,72,
+Grok 3 mini Reasoning (high) Fast,Short,300,grok-3-mini-fast-beta,xAI,C3,0.3635543843104159,0.1399684379595101,1.2295409277378269,57.0,11.33,187.0,191,191,2026-10-20,carbon_water_quality_latency,72,
+GPT-4.1 mini,Short,300,gpt-4.1-mini-2025-04-14,Azure,C2,0.543657211589397,0.18780098097103293,2.4058094621624733,42.0,0.495,72.0,192,191,2026-10-20,carbon_water_quality_latency,72,
+Gemini 2.5 Flash (Vertex),Short,300,google/gemini-2.5-flash,Google,C3,0.5702542602389614,0.1317287341152001,0.7842304000900947,51.0,7.26,272.0,191,191,2026-10-20,carbon_water_quality_latency,72,
+Llama 3.1 405B Latency Optimized,Short,300,us.meta.llama3-1-405b-instruct-v1:0,AWS,C2,0.7408791307478675,0.22611681981427134,3.9099000864445514,26.0,0.28,91.0,192,185,2026-10-20,carbon_water_quality_latency,72,
+GPT-4.1,Short,300,gpt-4.1-2025-04-14,Azure,C2,0.792362935872122,0.27160414873418215,3.5262662164726253,43.0,0.565,104.0,192,192,2026-10-20,carbon_water_quality_latency,72,
+o3,Short,300,o3-2025-04-16,Azure,C3,1.3912244948936254,0.47568660165313653,5.925047352667077,65.0,4.51,191.2,188,166,2026-10-20,carbon_water_quality_latency,72,
+Claude 4.1 Opus,Short,300,claude-opus-4-1-20250805,Anthropic,C4,1.4121313568584315,0.4236394070575295,7.453080656092817,59.0,17.04,56.0,137,53,2026-10-20,carbon_water_quality_latency,72,
+Mistral Large 2 (Nov),Short,300,Mistral-Large-2411,Azure,C2,1.5545905022992244,0.5484595292111663,5.300931528482884,27.0,0.38,41.4,37,28,2025-10-20,carbon_water_quality_latency,72,
+Mistral Large 2 (Azure),Short,300,Mistral-Large-2411,Azure,C2,1.653849597782309,0.5623088633297153,7.620900091503042,27.0,0.37,39.0,96,80,2026-02-15,carbon_water_quality_latency,72,
+Gemini 2.5 Pro (AI Studio),Short,300,gemini-2.5-pro,Google,C3,1.7870457517538243,0.4128075686551334,2.457597781540352,60.0,24.13,147.0,191,191,2026-10-20,carbon_water_quality_latency,72,
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 52,Short,300,deepseek-chat,DeepSeek,C4,2.548320754109416,1.5289924524656495,17.738559786589413,52.0,1.23,30.0,33,33,2026-01-06,carbon_water_quality_latency,72,
+GPT-5.1 (high),Short,300,gpt-5.1-2025-11-13,Azure,C3,2.822666617855708,0.9597066500849389,13.034671203169394,70.0,11.4,99.0,2,2,2025-11-21,carbon_water_quality_latency,72,Artificial Analysis Intelligence Index
+Llama 4 Maverick,Medium,1000,us.meta.llama4-maverick-17b-instruct-v1:0,AWS,C1,0.1552094050417171,0.048149252,0.8168255587723218,19.0,0.53,221.0,227,227,2026-05-18,carbon_water_quality_latency,72,Mean Combined Carbon (gCO2e)
+Llama 3.1 8B,Medium,1000,meta.llama3-1-8b-instruct-v1:0,AWS,C1,0.1658776257257631,0.050722179,0.7074564697814909,12.0,0.28,200.0,227,222,2026-05-18,carbon_water_quality_latency,72,"Mean Combined Water (Site & Source, mL) | First Answer Token (s)"
+Llama 3.2 11B (Vision),Medium,1000,us.meta.llama3-2-11b-instruct-v1:0,AWS,C1,0.2694854691542195,0.082706066,1.349129650207677,16.0,0.39,148.0,227,180,2026-10-20,carbon_water_quality_latency,72,
+Llama 3.1 70B Latency Optimized,Medium,1000,us.meta.llama3-1-70b-instruct-v1:0,AWS,C1,0.9353276547516166,0.28059829642548495,4.7233034596496015,23.0,0.32,127.0,226,187,2026-05-18,carbon_water_quality_latency,72,
+Grok 3 mini Reasoning (high) Fast,Medium,1000,grok-3-mini-fast-beta,xAI,C3,0.9371387374222944,0.3607984139075832,3.1694032099621987,32.0,11.42,184.0,227,227,2026-05-18,carbon_water_quality_latency,72,
+Gemini 2.5 Flash (Vertex),Medium,1000,google/gemini-2.5-flash,Google,C3,1.3438505160242844,0.31042946920160974,1.8481026821288098,27.0,15.055,269.5,228,228,2026-10-20,carbon_water_quality_latency,72,
+GPT-4o (Nov),Medium,1000,gpt-4o-2024-11-20,Azure,C2,1.7885884573065223,0.6088771740558342,7.789805677667467,27.0,0.48,136.15,228,202,2026-10-20,carbon_water_quality_latency,72,
+GPT-5.1,Medium,1000,gpt-5.1-2025-11-13,Azure,C3,2.581522491266131,0.8777176470304846,11.92110207573967,43.0,0.825,82.5,2,2,2025-11-21,carbon_water_quality_latency,72,
+Gemini 2.5 Pro (AI Studio),Medium,1000,gemini-2.5-pro,Google,C3,2.635506909158127,0.6088020960155274,3.624426474154158,35.0,30.79,149.0,227,227,2026-05-18,carbon_water_quality_latency,72,
+Claude 3.7 Sonnet,Medium,1000,claude-3-7-sonnet-20250219,Anthropic,C3,3.0794557448156663,1.116252175364818,10.98147376266864,50.0,16.045,72.0,72,66,2025-11-27,carbon_water_quality_latency,72,
+o3,Medium,1000,o3-2025-04-16,Azure,C3,4.149299354066256,1.4156708609875999,18.365974402717914,65.0,11.855,184.9,222,200,2026-05-18,carbon_water_quality_latency,72,
+Mistral Large 2 (Nov),Medium,1000,Mistral-Large-2411,Azure,C2,5.250219028095978,1.8522772731122608,17.90249685451756,27.0,0.45,39.1,35,26,2025-10-20,carbon_water_quality_latency,72,
+GPT-5.1 (high),Medium,1000,gpt-5.1-2025-11-13,Azure,C3,5.553337536890949,1.888134762542924,25.64451941142856,70.0,19.46,126.0,1,1,2025-11-20,carbon_water_quality_latency,72,Artificial Analysis Intelligence Index
+Claude 4.1 Opus,Medium,1000,claude-opus-4-1-20250805,Anthropic,C4,5.605616862536738,1.6816850587610215,29.585855735536008,59.0,9.125,40.0,172,54,2026-05-18,carbon_water_quality_latency,72,
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 52,Medium,1000,deepseek-chat,DeepSeek,C4,8.21434086257791,4.928604517546745,57.17905654666515,52.0,1.315,29.0,34,34,2026-01-06,carbon_water_quality_latency,72,
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 46,Medium,1000,deepseek-chat,DeepSeek,C4,8.94705515669636,5.368233094017816,62.27939420696532,46.0,1.25,27.0,96,96,2026-01-06,carbon_water_quality_latency,72,
+Llama 4 Maverick,Long,1500,us.meta.llama4-maverick-17b-instruct-v1:0,AWS,C1,0.26145511568793567,0.08928009149999999,1.368923673160376,18.0,0.92,207.9,176,176,2026-05-18,carbon_water_quality_latency,70,"Mean Combined Carbon (gCO2e) | Mean Combined Water (Site & Source, mL)"
+Llama 3.1 8B,Long,1500,meta.llama3-1-8b-instruct-v1:0,AWS,C1,0.39829346524193404,0.12143244781012505,1.520739080495661,12.0,0.54,119.0,174,170,2026-05-18,carbon_water_quality_latency,70,First Answer Token (s)
+GPT-4.1 nano,Long,1500,gpt-4.1-nano-2025-04-14,Azure,C1,0.8251771939825068,0.2809935191701961,3.523958083514429,13.0,0.65,121.5,176,169,2026-05-18,carbon_water_quality_latency,70,
+Grok 3 mini Reasoning (high) Fast,Long,1500,grok-3-mini-fast-beta,xAI,C3,1.4784279486213363,0.5691947602192146,5.000043322237358,32.0,12.235,174.0,176,176,2026-10-20,carbon_water_quality_latency,70,
+Gemini 2.5 Flash (Vertex),Long,1500,google/gemini-2.5-flash,Google,C3,1.7748651675048115,0.4099938536936115,2.440846684485975,27.0,19.1,245.0,175,175,2026-10-20,carbon_water_quality_latency,70,
+GPT-5 mini (minimal),Long,1500,gpt-5-mini-2025-08-07,Azure,C2,2.4617566494010745,0.8408769591506556,10.679544632125872,21.0,1.22,74.0,173,172,2026-10-20,carbon_water_quality_latency,70,
+GPT-4.1 mini,Long,1500,gpt-4.1-mini-2025-04-14,Azure,C2,2.561827248,0.8867058943674903,10.890198529553292,23.0,0.79,70.7,175,174,2026-05-18,carbon_water_quality_latency,70,
+Gemini 2.5 Pro (AI Studio),Long,1500,gemini-2.5-pro,Google,C3,3.023298349471802,0.6983819187279865,4.157728647576361,35.0,32.24,141.0,177,177,2026-10-20,carbon_water_quality_latency,70,
+GPT-5.1,Long,1500,gpt-5.1-2025-11-13,Azure,C3,3.8189026123949374,1.2984268882142789,17.635146706523766,43.0,0.85,96.0,1,1,2025-11-20,carbon_water_quality_latency,70,
+Claude 3.7 Sonnet,Long,1500,claude-3-7-sonnet-20250219,Anthropic,C3,5.495368829599817,1.9298452081639992,18.159044693908747,50.0,19.655,62.0,68,62,2025-11-27,carbon_water_quality_latency,70,
+Claude 4 Opus,Long,1500,claude-opus-4-20250514,Anthropic,C4,10.61855857185239,3.3086791621336893,55.233932445594895,54.0,11.2,32.0,179,75,2026-10-20,carbon_water_quality_latency,70,
+Claude 4.1 Opus,Long,1500,claude-opus-4-1-20250805,Anthropic,C4,11.827193189254874,3.5481579567764623,62.42268068763415,59.0,11.879999999999999,31.0,126,20,2026-10-20,carbon_water_quality_latency,70,
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 52,Long,1500,deepseek-chat,DeepSeek,C4,12.702070748040994,7.621242448824596,88.41761423253682,52.0,2.33,28.0,5,5,2025-12-19,carbon_water_quality_latency,70,
+GPT-5.1 (high),Long,1500,gpt-5.1-2025-11-13,Azure,C3,13.791885583295285,4.689241098320397,63.688957354288576,70.0,48.53,153.0,1,1,2025-11-20,carbon_water_quality_latency,70,Artificial Analysis Intelligence Index
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 46,Long,1500,deepseek-chat,DeepSeek,C4,14.08809327903294,8.452855967419762,98.06555336732322,46.0,2.295,26.0,62,62,2025-12-19,carbon_water_quality_latency,70,
+Llama 4 Maverick,Extra Long,2000,us.meta.llama4-maverick-17b-instruct-v1:0,AWS,C1,0.5120450115823223,0.15361350347469666,2.702519671656593,18.0,2.745,143.0,6,6,2026-05-18,carbon_water_quality_latency,47,"Mean Combined Carbon (gCO2e) | Mean Combined Water (Site & Source, mL)"
+GPT-5 nano (minimal),Extra Long,2000,gpt-5-nano-2025-08-07,Azure,C1,0.9676648590833206,0.329006052088329,4.468538081409762,14.0,2.6500000000000004,147.5,6,6,2026-05-18,carbon_water_quality_latency,47,
+Llama 3.2 11B (Vision),Extra Long,2000,us.meta.llama3-2-11b-instruct-v1:0,AWS,C1,1.5843081489554711,0.47529244468664134,8.361811640908138,9.0,2.335,40.0,6,6,2026-05-18,carbon_water_quality_latency,47,
+GPT-5 mini (minimal),Extra Long,2000,gpt-5-mini-2025-08-07,Azure,C2,2.582237422255961,0.8779607235670267,11.924403524917704,21.0,2.7199999999999998,96.0,6,6,2026-05-18,carbon_water_quality_latency,47,
+Gemini 2.5 Pro (AI Studio),Extra Long,2000,gemini-2.5-pro,Google,C3,3.1254691656520732,0.7219833772656289,4.298236953497668,35.0,28.384999999999998,108.0,6,6,2026-05-18,carbon_water_quality_latency,47,
+Grok 3 mini Reasoning (high),Extra Long,2000,grok-3-mini-beta,xAI,C3,3.191856940381693,1.228864922121201,10.794860173023121,32.0,21.625,117.0,6,6,2026-05-18,carbon_water_quality_latency,47,
+Grok 3 mini Reasoning (high) Fast,Extra Long,2000,grok-3-mini-fast-beta,xAI,C3,3.2267239916096155,1.2422887367697024,10.912780539623721,32.0,21.375,118.5,6,6,2026-05-18,carbon_water_quality_latency,47,
+GPT-4.1 mini,Extra Long,2000,gpt-4.1-mini-2025-04-14,Azure,C2,3.3767479586057556,1.148094305974961,15.59333967925443,23.0,4.4399999999999995,84.5,6,6,2026-05-18,carbon_water_quality_latency,47,
+o4-mini (high),Extra Long,2000,o4-mini-2025-04-16,Azure,C3,3.431009730774974,1.1665433085480212,15.843912792471574,33.0,16.18,136.0,6,6,2026-05-18,carbon_water_quality_latency,47,
+GPT-5 mini (medium),Extra Long,2000,gpt-5-mini-2025-08-07,Azure,C3,4.600171228062045,1.564058217541095,21.242933563872228,39.0,12.114999999999998,73.5,6,6,2026-05-18,carbon_water_quality_latency,47,
+GPT-5 mini (high),Extra Long,2000,gpt-5-mini-2025-08-07,Azure,C4,5.222358172329429,1.7756017785920062,24.116103988649833,41.0,29.285,104.5,6,6,2026-05-18,carbon_water_quality_latency,47,
+GPT-4.1,Extra Long,2000,gpt-4.1-2025-04-14,Azure,C2,5.330557907999999,1.81238968872749,24.615754910973152,26.0,5.055,95.0,6,6,2026-05-18,carbon_water_quality_latency,47,
+o3,Extra Long,2000,o3-2025-04-16,Azure,C3,6.726214781984352,2.2869130258746795,31.060698975377733,38.0,9.954999999999998,84.5,6,6,2026-05-18,carbon_water_quality_latency,47,
+GPT-5 (medium),Extra Long,2000,gpt-5-2025-08-07,Azure,C3,11.58040306779018,3.937337043048661,53.47664702375965,42.0,30.055,68.0,6,6,2026-05-18,carbon_water_quality_latency,47,
+Claude 4 Sonnet,Extra Long,2000,claude-sonnet-4-20250514,Anthropic,C3,13.318101026196178,3.995430308088584,70.29153531089226,39.0,10.385,41.0,6,6,2026-05-18,carbon_water_quality_latency,47,
+Claude 4.5 Sonnet,Extra Long,2000,claude-sonnet-4-5-20250929,Anthropic,C3,13.359051570377202,4.00771547111316,70.50766797249608,43.0,15.995000000000001,41.0,6,6,2026-05-18,carbon_water_quality_latency,47,
+DeepSeek V3 (DeepSeek) · ctx 128k · AAII 32,Extra Long,2000,deepseek-chat,DeepSeek,C2,15.05093817,9.030562903,104.76780294312512,32.0,2.26,32.0,3,3,2026-04-27,carbon_water_quality_latency,47,First Answer Token (s)
+GPT-5 (high),Extra Long,2000,gpt-5-2025-08-07,Azure,C4,15.700346748876854,5.338117894618131,72.5019583796349,45.0,52.055,71.5,6,6,2026-05-18,carbon_water_quality_latency,47,Artificial Analysis Intelligence Index
