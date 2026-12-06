@@ -1,3 +1,5 @@
+Lien de drive :https://drive.google.com/drive/folders/1ap3xPZZWL9PEyFQ-FgSwm-_CSsJIVVz2?hl=fr&fbclid=c
+
 # LABIB · MindShift 3.0
 
 LABIB choisit un modèle de langage local ou hébergé selon la difficulté de la requête. Après l’envoi, il affiche une estimation de l’énergie et de l’eau, la famille du modèle et une piste pour réduire la consommation.
