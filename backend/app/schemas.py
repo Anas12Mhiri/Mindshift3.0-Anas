@@ -9,6 +9,7 @@ ReplyLength = Literal["auto", "300", "1000", "1500", "2000"]
 
 
 class RouteRequest(BaseModel):
+    
     prompt: str = Field(min_length=1, max_length=20000)
     task_type: TaskType = "auto"
     execution_preference: ExecutionPreference = "auto"

@@ -1,0 +1,27 @@
+{
+  "C1": {
+    "nom": "Sobre et rapide",
+    "description": "Les modèles de cette famille consomment peu et commencent généralement à répondre vite.",
+    "couleur": "#427742"
+  },
+  "C2": {
+    "nom": "Équilibré",
+    "description": "Ces modèles commencent généralement à répondre vite et se situent entre les familles les plus sobres et les plus gourmandes.",
+    "couleur": "#297c9b"
+  },
+  "C3": {
+    "nom": "Raisonnement rapide",
+    "description": "Ces modèles peuvent prendre plus de temps à commencer, puis produisent du texte rapidement.",
+    "couleur": "#98631e"
+  },
+  "C4": {
+    "nom": "Puissant mais gourmand",
+    "description": "Ces modèles obtiennent les scores de capacités les plus élevés en médiane et utilisent davantage d’énergie.",
+    "couleur": "#963f62"
+  },
+  "unclassified": {
+    "nom": "Non classé",
+    "description": "Les données disponibles ne permettent pas d’attribuer une famille à ce modèle.",
+    "couleur": "#64716a"
+  }
+}

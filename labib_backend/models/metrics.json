@@ -1,0 +1,152 @@
+{
+  "version": "labib-energy-v1-f3bf7da53d",
+  "selected_model": "XGBoost",
+  "feature_mode": "avec_latence",
+  "features": [
+    "Query Length",
+    "Size Ordinal",
+    "Is Reasoning",
+    "Context Window Tokens",
+    "PUE",
+    "CIF",
+    "WUE (Site)",
+    "WUE (Source)",
+    "Artificial Analysis Intelligence Index",
+    "Host",
+    "Hardware",
+    "Log Latency",
+    "Log Throughput"
+  ],
+  "versions": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "pandas": "2.3.3",
+    "xgboost": "3.4.1"
+  },
+  "seed": 42,
+  "dataset_sha256": "f3bf7da53de1bb49c6c3bf1f0fd42675c045cee6994780b5b2e21cde98e89035",
+  "training_rows": 37450,
+  "variants": 92,
+  "cv_rows": 36882,
+  "group_column": "Model Variant",
+  "outer_folds": 4,
+  "group_cv": {
+    "sans_latence": {
+      "Ridge": {
+        "mae_log10": 0.27239091252834585,
+        "rmse_log10": 0.34035368947382094,
+        "r2_log10": 0.6710994164163513,
+        "median_relative_error_wh": 0.5142598183943643
+      },
+      "RandomForest": {
+        "mae_log10": 0.24568094707154864,
+        "rmse_log10": 0.3201145539574552,
+        "r2_log10": 0.7090525481281188,
+        "median_relative_error_wh": 0.426673321579633
+      },
+      "XGBoost": {
+        "mae_log10": 0.21579008495439206,
+        "rmse_log10": 0.279519520495047,
+        "r2_log10": 0.7781660543862303,
+        "median_relative_error_wh": 0.40632127833979337
+      }
+    },
+    "avec_latence": {
+      "Ridge": {
+        "mae_log10": 0.15460153355698444,
+        "rmse_log10": 0.1997736650417251,
+        "r2_log10": 0.8866868812273981,
+        "median_relative_error_wh": 0.28740255133636683
+      },
+      "RandomForest": {
+        "mae_log10": 0.1879727235691076,
+        "rmse_log10": 0.2540138688357432,
+        "r2_log10": 0.8168029074249343,
+        "median_relative_error_wh": 0.3235177037795818
+      },
+      "XGBoost": {
+        "mae_log10": 0.15964025219784825,
+        "rmse_log10": 0.2193330545801108,
+        "r2_log10": 0.8634122055174409,
+        "median_relative_error_wh": 0.25955111286545385
+      }
+    }
+  },
+  "timing_delta_mae_log10": {
+    "Ridge": -0.11778937897136141,
+    "RandomForest": -0.057708223502441036,
+    "XGBoost": -0.05614983275654381
+  },
+  "leave_one_model_out": {
+    "model_variant": "GPT-5 (high)",
+    "rows": 568,
+    "mae_log10": 0.2818596016262228,
+    "rmse_log10": 0.3018207782787538,
+    "r2_log10": -2.798678090030841,
+    "median_relative_error_wh": 0.478406533044207
+  },
+  "residual_quantiles_log10": {
+    "p10": -0.25165845723851515,
+    "p90": 0.24933369371533012
+  },
+  "target": "log10(Mean Combined Energy (Wh))",
+  "hyperparameters": {
+    "regressor__n_estimators": 110,
+    "regressor__min_child_weight": 1,
+    "regressor__max_depth": 3,
+    "regressor__learning_rate": 0.045
+  },
+  "environmental_identities": {
+    "Mean Combined Carbon (gCO2e)": {
+      "rows": 37450,
+      "max_absolute_error": 6.000000496442226e-09
+    },
+    "Mean Combined Water (Site & Source, mL)": {
+      "rows": 37450,
+      "max_absolute_error": 5.684341886080802e-14
+    }
+  },
+  "host_factors": {
+    "AWS": {
+      "carbon_g_per_wh": 0.3,
+      "water_ml_per_wh": 5.277894736842105
+    },
+    "Anthropic": {
+      "carbon_g_per_wh": 0.3,
+      "water_ml_per_wh": 5.277894736842105
+    },
+    "Azure": {
+      "carbon_g_per_wh": 0.34,
+      "water_ml_per_wh": 4.617857142857142
+    },
+    "DeepSeek": {
+      "carbon_g_per_wh": 0.6,
+      "water_ml_per_wh": 6.96088188976378
+    },
+    "Google": {
+      "carbon_g_per_wh": 0.231,
+      "water_ml_per_wh": 1.3752293577981651
+    },
+    "xAI": {
+      "carbon_g_per_wh": 0.385,
+      "water_ml_per_wh": 3.382
+    }
+  },
+  "artifact_sha256": "bf59266dcd795c85e8e3e73e03b8748f9305c8031f9164738719819be04094de",
+  "feature_importance": {
+    "Query Length": 0.06920290738344193,
+    "Size Ordinal": 0.4158894717693329,
+    "Is Reasoning": 0.2617579698562622,
+    "Context Window Tokens": 0.00990207213908434,
+    "PUE": 0.021331531926989555,
+    "CIF": 0.002483922289684415,
+    "WUE (Site)": 0.0035396767780184746,
+    "WUE (Source)": 0.003541257930919528,
+    "Artificial Analysis Intelligence Index": 0.0031262554693967104,
+    "Host": 0.027111918199807405,
+    "Hardware": 0.0,
+    "Log Latency": 0.11691796779632568,
+    "Log Throughput": 0.06519501656293869
+  }
+}

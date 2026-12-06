@@ -1,5 +1,5 @@
 /* =====================================================================
-   LABIB — logique de l'application (Vanilla JS, sans backend)
+   LABIB — tableau de bord (Vanilla JS)
 
    Sources des chiffres :
    - window.ECO_DATA (data.js) : impacts par modèle et par longueur de
@@ -7,7 +7,7 @@
      MindShift 3.0 nettoyé (médianes des mesures uniques).
    - Trafic du tableau de bord : SIMULÉ (générateur pseudo-aléatoire
      à graine fixe), clairement étiqueté « Demo ».
-   Aucune API de LLM n'est appelée.
+   En mode Live, le client LabibAPI alimente les vues avec le backend.
    ===================================================================== */
 (function () {
   "use strict";
@@ -79,6 +79,11 @@
     return compact ? { value: nf(x, digits), unit } : `${nf(x, digits)} ${unit}`;
   }
   const METRIC_NAME = { E: "Energy", C: "Carbon", W: "Water" };
+  const IMPACT_KEYS = { E: "energy_wh", C: "carbon_g", W: "water_ml" };
+  const quantities = (values, divisor = 1) => Object.fromEntries(
+    Object.entries(IMPACT_KEYS).map(([unit, key]) => [unit, values[key] / divisor])
+  );
+  const titleCase = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   const modelByName = (name) => MODELS.find((m) => m.name === name);
   const impactOf = (m, L) => m.byLength[String(L)];
@@ -254,6 +259,14 @@
     return { series, total };
   }
 
+  function fromTimeseries(json) {
+    const values = (s) => ({
+      count: s.count, E: s.energy_wh, C: s.carbon_g, W: s.water_ml,
+      bE: s.baseline_energy_wh, bC: s.baseline_carbon_g, bW: s.baseline_water_ml
+    });
+    return { series: json.series.map((s) => ({ label: s.label, ...values(s) })), total: values(json.total) };
+  }
+
   function tierShares(nDays) {
     const out = { light: 0, medium: 0, reasoning: 0, powerful: 0 };
     TRAFFIC.slice(-nDays).forEach((day) => {
@@ -272,8 +285,25 @@
     { label: "Debug code", category: "Coding", text: "Debug this Python function. It should return the n-th Fibonacci number but it is too slow for n > 40. Explain the problem and propose an optimized version.\n```python\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n-1) + fib(n-2)\n```" },
     { label: "Prove", category: "Reasoning", text: "Prove step by step that the square root of 2 is irrational, then explain why the same argument works for the square root of any prime number." }
   ];
-  let liveRuns = store.get("runs", []);   // historique local des exécutions du routeur
+  const savedRuns = store.get("runs", []);
+  let liveRuns = Array.isArray(savedRuns) ? savedRuns.filter((entry) => entry && typeof entry === "object")
+    .map(({ prompt, ...entry }) => entry) : [];
+  if (Array.isArray(savedRuns) && savedRuns.some((entry) => entry && Object.hasOwn(entry, "prompt"))) store.set("runs", liveRuns);
   let lastRun = null;
+  const savedLiveRun = store.get("lastLiveRun", null);
+  let lastLiveRun = savedLiveRun ? { base: savedLiveRun.base, response: savedLiveRun.response } : null;
+  if (savedLiveRun?.text !== undefined) store.set("lastLiveRun", lastLiveRun);
+
+  function fromHistory(row) {
+    const iso = row.created_at;
+    const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(iso) ? iso : iso + "Z");
+    return {
+      when: date.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
+      category: titleCase(row.task_type), level: titleCase(row.complexity),
+      model: row.model, tier: row.tier, C: row.carbon_g,
+      saving: row.baseline_carbon_g > 0 ? 1 - row.carbon_g / row.baseline_carbon_g : null
+    };
+  }
 
   function demoDecisions() {
     const ago = [3, 9, 17, 26, 41, 58];
@@ -305,12 +335,18 @@
   function go(name) { if (location.hash === "#" + name) showView(name); else location.hash = name; }
 
   function renderView(name) {
-    if (name === "overview") renderOverview();
-    if (name === "guardian") renderGuardian();
-    if (name === "analytics") renderAnalytics();
-    if (name === "budget") renderBudget();
+    if (name === "overview") loadView(name, () => Promise.all([
+      LabibAPI.timeseries(30), LabibAPI.modelUsage(30), LabibAPI.history(8)
+    ]), renderOverview);
+    if (name === "router") {
+      setViewBadges("router", false);
+      if (liveMode) checkBackend(true);
+    }
+    if (name === "guardian") loadGuardian();
+    if (name === "analytics") loadAnalytics();
+    if (name === "budget") loadBudget();
     if (name === "whatif") renderWhatIf();
-    if (name === "settings") renderSettings();
+    if (name === "settings") loadView(name, () => LabibAPI.catalog(1000), renderSettings);
   }
 
   function closeSidebar() { $("#sidebar").classList.remove("open"); $("#menuToggle").setAttribute("aria-expanded", "false"); }
@@ -320,6 +356,53 @@
     const t = $("#toast");
     t.textContent = msg; t.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  const originalBadges = new Map();
+  function setViewBadges(view, live, label = "Live data") {
+    const root = $("#view-" + view);
+    const badges = [$(".topbar-right .badge"), ...$$(".view-intro .badge-demo, .card-head .badge-demo", root)];
+    if (view === "whatif") badges.push($("#view-whatif .view-intro .badge"));
+    for (const badge of badges) {
+      if (badge.id === "routerModeBadge") continue;
+      if (!originalBadges.has(badge)) originalBadges.set(badge, badge.textContent);
+      badge.textContent = live && view === "budget" && badge.closest(".view-intro") ? label
+        : live ? "Live data" : originalBadges.get(badge);
+    }
+  }
+
+  function showFallback(error) {
+    const message = error.unreachable ? "Backend unreachable — showing simulation" : error.message + " — showing simulation";
+    if ($("#toast").textContent !== message || !$("#toast").classList.contains("show")) toast(message);
+  }
+
+  let viewRequest = 0;
+  function loadView(name, request, draw, delay = 0) {
+    const version = ++viewRequest;
+    const base = LabibAPI.base();
+    const current = () => liveMode && currentView === name && version === viewRequest && base === LabibAPI.base();
+    if (!liveMode) {
+      setViewBadges(name, false);
+      draw();
+      return;
+    }
+    const load = async () => {
+      if (!current()) return;
+      try {
+        const data = await request();
+        if (current()) {
+          const label = draw(data);
+          setViewBadges(name, Boolean(data) && label !== false, label);
+        }
+      } catch (error) {
+        if (current()) {
+          setViewBadges(name, false);
+          draw();
+          showFallback(error);
+        }
+      }
+    };
+    return delay ? setTimeout(load, delay) : load();
   }
 
   /* ---------------------------------------------------------------
@@ -332,46 +415,55 @@
       <div class="delta">${delta}</div></div>`;
   }
 
-  function renderOverview() {
-    $("#ovBaselineName").textContent = settings.baseline;
-    const { series, total } = aggregate(30);
-    const pct = (a, b) => `<b>−${nf((1 - a / b) * 100, 0)} %</b> vs baseline`;
-    const localCount = TRAFFIC.reduce((a, d) => a + Object.entries(d.perModel).filter(([n]) => modelByName(n).local).reduce((s, [, v]) => s + v.count, 0), 0);
+  function renderOverview(data) {
+    const [timeline, usage, history] = data || [];
+    const baseline = timeline?.baseline_model || settings.baseline;
+    $("#ovBaselineName").textContent = baseline;
+    const { series, total } = timeline ? fromTimeseries(timeline) : aggregate(30);
+    const pct = (k) => {
+      const b = total["b" + k];
+      if (!b || (timeline?.total.baseline_counts && timeline.total.baseline_counts["baseline_" + IMPACT_KEYS[k]] !== total.count)) return "—";
+      const saved = (1 - total[k] / b) * 100;
+      return `<b>${data && saved < 0 ? "+" + nf(-saved, 0) : "−" + nf(saved, 0)} %</b> vs baseline`;
+    };
+    const localShare = usage ? usage.local_share_pct : 100 / total.count * TRAFFIC.reduce(
+      (a, d) => a + Object.entries(d.perModel).filter(([n]) => modelByName(n).local).reduce((s, [, v]) => s + v.count, 0), 0
+    );
     $("#ovKpis").innerHTML =
-      kpiCard("Requests processed", { value: nf(total.count), unit: "" }, `<b>${nf((localCount / total.count) * 100, 0)} %</b> eligible for local execution`, true) +
-      kpiCard("Estimated energy", fmtQty("E", total.E, true), pct(total.E, total.bE)) +
-      kpiCard("Estimated carbon", fmtQty("C", total.C, true), pct(total.C, total.bC)) +
-      kpiCard("Estimated water", fmtQty("W", total.W, true), pct(total.W, total.bW));
+      kpiCard("Requests processed", { value: nf(total.count), unit: "" }, `<b>${nf(localShare, 0)} %</b> eligible for local execution`, true) +
+      kpiCard("Estimated energy", fmtQty("E", total.E, true), pct("E")) +
+      kpiCard("Estimated carbon", fmtQty("C", total.C, true), pct("C")) +
+      kpiCard("Estimated water", fmtQty("W", total.W, true), pct("W"));
 
     Charts.line($("#ovLine"), {
       labels: series.map((s) => s.label),
       series: [
         { name: "LABIB", color: "#0993c1", values: series.map((s) => s.C / 1000) },
-        { name: `Baseline (${settings.baseline})`, color: "#a9b0a6", values: series.map((s) => s.bC / 1000), dashed: true }
+        { name: `Baseline (${esc(baseline)})`, color: "#a9b0a6", values: series.map((s) => s.bC / 1000), dashed: true }
       ],
       format: (v, axis) => axis ? nf(v, v < 10 ? 1 : 0) + " kg" : nf(v, 2) + " kg CO₂e",
       ariaLabel: "Daily carbon emissions, LABIB versus baseline"
     });
 
-    const shares = tierShares(30);
+    const shares = usage ? usage.tiers : tierShares(30);
     const sum = Object.values(shares).reduce((a, b) => a + b, 0);
     Charts.donut($("#ovDonut"), {
       items: TIER_ORDER.map((k) => ({ label: TIERS[k].label + (k === "light" ? " (incl. local)" : ""), value: shares[k], color: TIERS[k].color })),
-      centerValue: nf(((shares.light + shares.medium) / sum) * 100, 0) + " %", centerLabel: "light + medium"
+      centerValue: nf(sum ? ((shares.light + shares.medium) / sum) * 100 : 0, 0) + " %", centerLabel: "light + medium"
     });
 
-    renderRecentTable();
+    renderRecentTable(history?.map(fromHistory));
   }
 
-  function renderRecentTable() {
-    const rows = liveRuns.slice(0, 5).map((r) => ({ ...r, demo: false })).concat(demoDecisions()).slice(0, 8);
+  function renderRecentTable(backendRows) {
+    const rows = backendRows || liveRuns.slice(0, 5).map((r) => ({ ...r, demo: false })).concat(demoDecisions()).slice(0, 8);
     $("#ovTable").innerHTML = `<thead><tr><th>When</th><th>Request</th><th>Category</th><th>Complexity</th><th>Routed to</th><th class="num">CO₂e / req.</th><th class="num">vs baseline</th></tr></thead><tbody>` +
       rows.map((r) => `<tr>
         <td class="small muted">${esc(r.when)} ${r.demo ? '<span class="badge badge-demo">Demo</span>' : '<span class="badge badge-data">Your run</span>'}</td>
-        <td class="prompt-cell" title="${esc(r.prompt)}">${esc(r.prompt)}</td>
+        <td class="prompt-cell" title="${esc(r.prompt || "Requête")}">${esc(r.prompt || "Requête")}</td>
         <td>${esc(r.category)}</td>
         <td><span class="cx-${r.level.toLowerCase()}">●</span> ${r.level}</td>
-        <td><span class="tier-dot" style="background:${TIERS[r.tier].color}"></span>${esc(r.model)}</td>
+        <td><span class="tier-dot" style="background:${TIERS[r.tier]?.color || "#a9b0a6"}"></span>${esc(r.model)}</td>
         <td class="num">${fmtQty("C", r.C)}</td>
         <td class="num">${r.saving > 0 ? "−" + pctTxt(r.saving) + " %" : "—"}</td></tr>`).join("") + "</tbody>";
   }
@@ -414,7 +506,7 @@
       if (state === "idle") model.innerHTML = "No model selected yet.";
       else if (state === "thinking") model.innerHTML = "Estimating complexity, reply length and the quality bar…";
       else if (state === "limit") model.innerHTML = `Monthly carbon budget would be exceeded${info.model ? " by <b>" + esc(info.model) + "</b>" : ""}. LABIB suggests a lighter model or asks for approval.`;
-      else model.innerHTML = `Model: <b>${esc(info.model || "—")}</b> · ${esc(info.tier || "")} tier · runs <b>${where}</b>`;
+      else model.innerHTML = `Model: <b>${esc(info.model || "—")}</b> · ${esc(info.tier || "")} tier${info.familyLabel ? " · " + esc(info.familyLabel) : ""} · runs <b>${esc(where)}</b>`;
 
       $$("#labibPreview .chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.ls === state)));
     }
@@ -475,13 +567,16 @@
     $("#priorityRouter").value = settings.priority;
 
     $("#clearBtn").addEventListener("click", () => {
+      liveRouteVersion++;
       $("#promptInput").value = ""; updateCount(); $("#formMsg").textContent = "";
       $("#routerResult").innerHTML = ""; $("#routerResult").hidden = true; Labib.set("idle"); $("#promptInput").focus();
     });
     $("#routerForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      if ($("#routeBtn").disabled) return;
       const text = $("#promptInput").value.trim();
       if (text.length < 8) { $("#formMsg").textContent = "Please write a request of at least a few words (or pick an example)."; $("#promptInput").focus(); return; }
+      if (text.length > 20000) { $("#formMsg").textContent = "Le texte est limité à 20 000 caractères."; return; }
       $("#formMsg").textContent = "";
       if (liveMode) runLive(text); else runRouting(text);
     });
@@ -493,9 +588,15 @@
   }
 
   /** Animation de chargement en 3 étapes, puis affichage du résultat */
-  function runRouting(text, forced) {
+  function runRouting(text) {
     const btn = $("#routeBtn");
     btn.disabled = true;
+    const a = analyzePrompt(text, selectedCategory, $("#lengthRouter").value);
+    const r = routeRequest(a, $("#priorityRouter").value);
+    const values = impactOf(r.chosen, r.length);
+    LabibFootprint.finish(LabibFootprint.start(), {
+      energy_wh: values.E, carbon_g: values.C, water_ml: values.W, model_variant: r.chosen.name, simulated: true
+    });
     Labib.set("thinking");
     const steps = ["Reading the request", "Estimating complexity & reply length", "Matching models against the quality bar"];
     const box = $("#routerResult");
@@ -507,10 +608,8 @@
       $$(".loader-step", box).forEach((el, k) => { el.classList.toggle("done", k < i); el.classList.toggle("doing", k === i); });
       if (i < steps.length) { i++; setTimeout(tick, fast ? 0 : 480); }
       else {
-        const a = analyzePrompt(text, selectedCategory, $("#lengthRouter").value);
-        const r = routeRequest(a, $("#priorityRouter").value);
-        lastRun = r;
-        liveRuns.unshift({ when: "just now", prompt: text, category: a.category, level: a.level, model: r.chosen.name, tier: r.chosen.tier, C: impactOf(r.chosen, r.length).C, saving: r.saving });
+        lastRun = { ...r, analysis: { ...a, text: "Dernière requête", noise: (hash(text) - 0.5) * 12 } };
+        liveRuns.unshift({ when: "just now", category: a.category, level: a.level, model: r.chosen.name, tier: r.chosen.tier, C: values.C, saving: r.saving });
         liveRuns = liveRuns.slice(0, 10).map((x, k) => (k === 0 ? x : { ...x, when: x.when === "just now" ? "earlier" : x.when }));
         store.set("runs", liveRuns);
         renderRouterResult(r);
@@ -625,46 +724,105 @@
      renvoie l'impact avec sa source (mesure GPU, dataset ou approximation).
      --------------------------------------------------------------- */
   let liveMode = store.get("liveMode", false);
+  let liveRouteVersion = 0;
   const TASK_OF = { General: "general", Coding: "coding", Summarization: "summarization", Translation: "translation", Reasoning: "reasoning" };
   const SOURCE_LABEL = {
     measured_gpu: "Measured on your GPU", dataset_profile: "Dataset median (datacenter)",
-    dataset_proxy: "Proxy: same model in the dataset", cluster_proxy: "Proxy: light-cluster median"
+    dataset_proxy: "Proxy: same model in the dataset", cluster_proxy: "Estimation à partir de la famille la plus sobre"
   };
 
-  function setMode(mode) {
-    liveMode = mode === "live";
-    store.set("liveMode", liveMode);
+  function syncModeControls() {
+    const mode = liveMode ? "live" : "sim";
     $$("#modeSeg [data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-    const mb = $("#routerModeBadge");
-    mb.className = liveMode ? "badge badge-data" : "badge badge-demo";
-    mb.textContent = liveMode ? "Live — real LLM calls through the LABIB backend" : "Simulation — no LLM API is called";
-    if (liveMode) checkBackend();
-    else { const b = $("#backendBadge"); b.className = "badge"; b.textContent = "Simulation (dataset values, no LLM call)"; }
+    markRouterMode(false);
+    if (!liveMode) {
+      const b = $("#backendBadge");
+      b.className = "badge"; b.textContent = "Simulation (dataset values, no LLM call)";
+    }
   }
 
-  async function checkBackend() {
+  function markRouterMode(connected) {
+    const mb = $("#routerModeBadge");
+    mb.className = connected ? "badge badge-data" : "badge badge-demo";
+    mb.textContent = connected ? "Live data" : "Simulation — no LLM API is called";
+  }
+
+  function setMode(mode) {
+    const next = mode === "live";
+    if (liveMode !== next) {
+      liveRouteVersion++;
+      $("#routerResult").hidden = true;
+      Labib.set("idle");
+    }
+    liveMode = next;
+    store.set("liveMode", liveMode);
+    syncModeControls();
+    renderView(currentView);
+  }
+
+  let healthVersion = 0;
+  async function checkBackend(forRouter = false) {
+    const version = ++healthVersion, base = LabibAPI.base();
+    const current = () => version === healthVersion && base === LabibAPI.base() && (!forRouter || liveMode);
     const badge = $("#backendBadge");
     badge.className = "badge"; badge.textContent = "Backend: checking…";
     try {
       const h = await LabibAPI.health();
+      if (!current()) return h;
       const local = h.local_engine === "freetoken" ? h.freetoken_available : h.ollama_available;
       badge.className = "badge badge-ok";
       badge.textContent = `Backend online · ${h.local_engine} ${local ? "✓" : "✗"} · cloud ${h.cloud_configured ? "✓" : "✗"} · GPU meter ${h.gpu_measurement ? "✓" : "✗"}`;
+      if (forRouter) {
+        markRouterMode(true);
+        if (currentView === "router") setViewBadges("router", true);
+      }
       return h;
     } catch (e) {
+      if (!current()) return null;
       badge.className = "badge badge-crit";
       badge.textContent = "Backend offline — start it or switch to Simulation";
+      if (forRouter) {
+        markRouterMode(false);
+        if (currentView === "router") { setViewBadges("router", false); showFallback(e); }
+      }
       return null;
     }
   }
 
   function initLive() {
     $("#modeSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-mode]"); if (b) setMode(b.dataset.mode); });
-    setMode(liveMode ? "live" : "sim");
+    syncModeControls();
+  }
+
+  function estimateForRoute(text, routing) {
+    const variant = routing?.catalog_variant || routing?.model;
+    return variant ? LabibAPI.estimate(text, variant).catch(() => null) : Promise.resolve(null);
+  }
+
+  async function completedFootprint(text, response, initial) {
+    const routing = response.routing;
+    const impact = response.environmental_impact;
+    const reference = impact ? { ...impact, model_variant: routing.catalog_variant, cluster: routing.family,
+      retried: routing.fallback_used } : null;
+    if (!routing.fallback_used) return (await (initial || estimateForRoute(text, routing))) || reference;
+
+    const [first, retry] = await Promise.all([
+      initial || estimateForRoute(text, routing.first_attempt), estimateForRoute(text, routing)
+    ]);
+    if (!first || !retry) return retry && reference ? { ...reference, cluster: retry.cluster } : reference;
+    return {
+      ...retry, intervalle: null, retried: true,
+      energy_wh: first.energy_wh + retry.energy_wh, water_ml: first.water_ml + retry.water_ml,
+      carbon_g: first.carbon_g + retry.carbon_g, extrapolated: first.extrapolated || retry.extrapolated
+    };
   }
 
   async function runLive(text) {
     const btn = $("#routeBtn"), box = $("#routerResult");
+    const version = ++liveRouteVersion, base = LabibAPI.base();
+    const current = () => liveMode && version === liveRouteVersion && base === LabibAPI.base();
+    const footprint = LabibFootprint.start();
+    let fallback = false;
     btn.disabled = true; box.hidden = false;
     Labib.set("thinking");
     box.innerHTML = `<div class="loader">
@@ -675,31 +833,59 @@
       reply_length: $("#lengthRouter").value, execution_preference: "auto"
     };
     try {
-      const resp = await LabibAPI.route(payload);
+      const resp = await LabibAPI.route(payload, (routing) => {
+        if (current()) LabibFootprint.preview(footprint, estimateForRoute(text, routing));
+      });
+      if (!current()) { LabibFootprint.cancel(footprint); return; }
       renderLiveResult(resp);
+      markRouterMode(true);
+      if (currentView === "router") setViewBadges("router", true);
       const ro = resp.routing || {};
       const saving = resp.savings_vs_baseline_pct ? resp.savings_vs_baseline_pct.carbon_g / 100 : 0;
-      const info = { model: ro.model || "—", host: ro.engine === "cloud" ? (ro.host || "cloud") : ro.engine, local: ro.execution_mode === "local", tier: ro.cluster_id ? "Cluster " + ro.cluster_id : "", saving };
+      const info = { model: ro.model || "—", host: ro.engine === "cloud" ? (ro.host || "cloud") : ro.engine,
+        local: ro.execution_mode === "local", tier: TIERS[ro.tier]?.label, familyLabel: ro.family?.nom, saving };
       if (ro.execution_mode === "local" || ro.execution_mode === "cloud") {
         Labib.set(ro.execution_mode === "local" ? "local" : "datacenter", info);
-        setTimeout(() => Labib.set("done", info), 1800);
+        setTimeout(() => { if (current()) Labib.set("done", info); }, 1800);
       } else Labib.set("idle");
       if (resp.executed) {
-        liveRuns.unshift({ when: "just now", prompt: text, category: selectedCategory, level: resp.analysis.complexity[0].toUpperCase() + resp.analysis.complexity.slice(1),
-          model: ro.model, tier: ro.execution_mode === "local" ? "light" : (ro.cluster_id === "C4" ? "powerful" : ro.cluster_id === "C3" ? "reasoning" : "medium"),
+        LabibFootprint.finish(footprint, completedFootprint(text, resp, footprint.initial));
+        lastLiveRun = { base, response: {
+          routing: ro, quality_guardian: resp.quality_guardian,
+          environmental_impact: resp.environmental_impact, baseline: resp.baseline
+        } };
+        store.set("lastLiveRun", lastLiveRun);
+        guardianScenario = "last";
+        if (currentView === "guardian" || currentView === "overview" || currentView === "analytics" || currentView === "budget") renderView(currentView);
+        liveRuns.unshift({ when: "just now", category: titleCase(resp.analysis.task_type), level: titleCase(resp.analysis.complexity),
+          model: ro.model, tier: ro.tier,
           C: resp.environmental_impact.carbon_g, saving });
         liveRuns = liveRuns.slice(0, 10); store.set("runs", liveRuns);
-      }
+      } else LabibFootprint.cancel(footprint);
     } catch (e) {
-      Labib.set("idle");
-      box.innerHTML = `<div class="alert crit"><div><b>Live backend error.</b> ${esc(e.message)}<br>
-        <span class="small">Start it with <code>uvicorn app.main:app --reload</code> in the backend folder, or use the simulation.</span></div></div>
-        <div style="margin-top:1rem"><button class="btn btn-primary" type="button" id="fallbackSim">Run the simulation instead</button></div>`;
-      $("#fallbackSim").addEventListener("click", () => runRouting(text, true));
-      checkBackend();
+      LabibFootprint.cancel(footprint);
+      if (!current()) return;
+      markRouterMode(false);
+      if (currentView === "router") setViewBadges("router", false);
+      showFallback(e);
+      fallback = true;
+      runRouting(text);
     } finally {
-      btn.disabled = false;
+      if (!fallback) btn.disabled = false;
     }
+  }
+
+  function readableRouteReason(reason, names) {
+    const groups = (reason.match(/\bC[1-4]\b/g) || []).map((id) => names[id] || id);
+    if (reason.startsWith("Allowed clusters for this complexity:")) return `Familles envisagées · ${groups.join(", ")}`;
+    if (reason.startsWith("Cluster search widened")) return `La recherche a été élargie à la famille « ${groups[0]} ».`;
+    if (reason.startsWith("Classified the local measurement as")) {
+      return `Les mesures rapprochent le modèle local de la famille « ${groups[0]} ».`;
+    }
+    if (reason === "The trained clustering export is unavailable for measurement classification.") {
+      return "La famille du modèle local reste indéterminée à partir des mesures.";
+    }
+    return reason.replace(/\bC[1-4]\b/g, (id) => names[id] || id);
   }
 
   function renderLiveResult(r) {
@@ -708,8 +894,10 @@
     const level = a.complexity[0].toUpperCase() + a.complexity.slice(1);
     const sav = r.savings_vs_baseline_pct;
     const src = env ? env.source.split("+")[0] : "";
+    const sourceLabel = env ? env.source.split("+").map((key) => SOURCE_LABEL[key] || key).join(" + ") : "";
     const qg = r.quality_guardian;
-    const altRows = (d.alternatives || []).map((m) => `<tr><td>${esc(m.variant)}</td><td>${esc(m.host)}</td><td>${m.cluster_id || "—"}</td>
+    const familyNames = d.family_names || {};
+    const altRows = (d.alternatives || []).map((m) => `<tr><td>${esc(m.variant)}</td><td>${esc(m.host)}</td><td>${esc(familyNames[m.cluster_id] || "Non classé")}</td>
       <td class="num">${m.score ?? "—"}</td><td class="num">${fmtQty("E", m.energy_wh)}</td><td class="num">${fmtQty("C", m.carbon_g)}</td><td class="num">${fmtQty("W", m.water_ml)}</td></tr>`).join("");
 
     $("#routerResult").innerHTML = `
@@ -725,21 +913,21 @@
       <div class="reco">
         <div class="tier-ico" style="background:${local ? "#617b40" : "#0993c1"}">${local ? "L" : "C"}</div>
         <div><div class="small muted">Executed with</div><h3>${esc(ro.model)}${ro.reasoning_effort ? ` <span class="small muted">(effort: ${esc(ro.reasoning_effort)})</span>` : ""}</h3>
-          <div class="meta">Dataset profile: ${esc(ro.catalog_variant)} · cluster ${esc(ro.cluster_id || "—")} · engine ${esc(ro.engine)}${ro.fallback_used ? " · <b>escalated</b>" : ""}</div></div>
+          <div class="meta">Dataset profile: ${esc(ro.catalog_variant)} · ${esc(ro.family?.nom || "Non classé")} · engine ${esc(ro.engine)}${ro.fallback_used ? " · <b>escalated</b>" : ""}</div></div>
         <span class="badge ${local ? "badge-ok" : "badge-data"}">${local ? "Local" : "Datacenter"}</span>
       </div>`}
 
       ${sav && sav.carbon_g > 0 ? `<div class="saving-banner"><span class="pct">−${pctTxt(sav.carbon_g / 100)} %</span><span>estimated CO₂e compared with ${esc(base.model)}<br><span class="small" style="font-weight:500">${fmtQty("C", env.carbon_g)} instead of ${fmtQty("C", base.carbon_g)}</span></span></div>` : ""}
 
       <h4 style="font-size:.95rem;margin:.2rem 0 .6rem">Why this route?</h4>
-      <ul class="why">${(d.reasons || []).map((x) => `<li><span>${esc(x)}</span></li>`).join("")}</ul>
+      <ul class="why">${(d.reasons || []).map((x) => `<li><span>${esc(readableRouteReason(x, familyNames))}</span></li>`).join("")}</ul>
 
       ${r.executed ? `<h4 style="font-size:.95rem;margin:1rem 0 .5rem">Answer <span class="small muted">· ${nf(r.latency_ms / 1000, 1)} s${r.completion_tokens ? " · " + nf(r.completion_tokens) + " tokens" : ""}</span></h4>
       <div class="answer-box">${esc(r.answer || "")}</div>
       <h4 style="font-size:.95rem;margin:.2rem 0 .3rem">Quality Guardian <span class="badge ${qg.passed ? "badge-ok" : "badge-warn"}">${qg.passed ? "passed" : "needs escalation"} · ${qg.score}</span></h4>
       <div class="checks">${Object.entries(qg.checks).map(([k, v]) => `<span class="badge ${v ? "badge-ok" : "badge-crit"} badge-plain">${v ? "✓" : "✗"} ${esc(k.replace(/_/g, " "))}</span>`).join("")}</div>` : ""}
 
-      ${env ? `<h4 style="font-size:.95rem;margin:.6rem 0 .5rem">Environmental impact <span class="source-tag ${src === "measured_gpu" ? "measured" : ""}">${esc(SOURCE_LABEL[src] || env.source)}</span></h4>
+      ${env ? `<h4 style="font-size:.95rem;margin:.6rem 0 .5rem">Environmental impact <span class="source-tag ${src === "measured_gpu" ? "measured" : ""}">${esc(sourceLabel)}</span></h4>
       <div class="cmp-legend"><span><i style="background:${local ? "#617b40" : "#0993c1"}"></i>This request</span><span><i style="background:#a9b0a6"></i>${esc(base ? base.model : "baseline")}</span>${env.same_model_in_datacenter ? `<span><i style="background:#c98a4b"></i>Same model in a datacenter (dataset)</span>` : ""}</div>
       <div class="compare">${["E", "C", "W"].map((k) => {
         const key = { E: "energy_wh", C: "carbon_g", W: "water_ml" }[k];
@@ -751,15 +939,15 @@
       <p class="disclaimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>${esc(env.warning || "")}</p>` : ""}
 
       ${altRows ? `<h4 style="font-size:.95rem;margin:1rem 0 .4rem">Other models that clear the bar (catalogue)</h4>
-      <div class="table-wrap"><table><thead><tr><th>Model</th><th>Host</th><th>Cluster</th><th class="num">Score</th><th class="num">Energy</th><th class="num">CO₂e</th><th class="num">Water</th></tr></thead><tbody>${altRows}</tbody></table></div>` : ""}
+      <div class="table-wrap"><table><thead><tr><th>Model</th><th>Host</th><th>Famille</th><th class="num">Score</th><th class="num">Energy</th><th class="num">CO₂e</th><th class="num">Water</th></tr></thead><tbody>${altRows}</tbody></table></div>` : ""}
       <p class="disclaimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-        Live result from the LABIB backend (${esc(LabibAPI.base())}). Model profiles come from the clustering catalogue (outputs/model_profiles.csv).</p>`;
+        Live result from the LABIB backend (${esc(LabibAPI.base())}). Model profiles come from the reference catalogue.</p>`;
   }
 
   /* ---------------------------------------------------------------
      11. QUALITY GUARDIAN
      --------------------------------------------------------------- */
-  let guardianScenario = "simple";
+  let guardianScenario = liveMode && lastLiveRun?.base === LabibAPI.base() ? "last" : "simple";
   const GUARDIAN_CASES = {
     simple: { label: "Simple summary", category: "Summarization", text: EXAMPLES[1].text, priority: "eco" },
     strict: { label: "Strict instructions (escalates)", category: "General", text: "Write a formal complaint letter to our internet provider. Follow every constraint: exactly 3 paragraphs, under 180 words, mention contract number AB-2291, compare the promised and the measured speed, explain the business impact, propose a resolution strategy, and end with a polite deadline.", priority: "eco" },
@@ -784,7 +972,7 @@
       r = routeRequest(analyzePrompt(cs.text, cs.category, "auto"), cs.priority);
     }
     const a = r.analysis;
-    const noise = (hash(a.text) - 0.5) * 12;                 // entre −6 et +6
+    const noise = a.noise ?? (hash(a.text) - 0.5) * 12;       // entre −6 et +6
     const first = simulatedQuality(r.chosen, a, noise);
     const threshold = settings.threshold;
     const pass = first >= threshold;
@@ -801,6 +989,29 @@
     return { r, first, threshold, pass, escalated, second };
   }
 
+  function guardianFromRoute(run) {
+    const { response } = run;
+    const q = response.quality_guardian, routing = response.routing;
+    const attempt = routing.first_attempt;
+    const first = attempt?.quality || q;
+    return {
+      live: true, r: { analysis: { text: "Dernière requête" }, chosen: { name: attempt?.model || routing.model, tier: attempt?.tier || routing.tier },
+        strong: response.baseline ? { name: response.baseline.model } : null },
+      first: Math.round(first.score * 100), pass: first.passed, threshold: q.threshold * 100,
+      score: Math.round(q.score * 100), passed: q.passed, checks: q.checks,
+      escalated: routing.fallback_used ? { name: routing.model } : null,
+      second: routing.fallback_used ? Math.round(q.score * 100) : null,
+      path: quantities(response.environmental_impact), direct: response.baseline ? quantities(response.baseline) : null
+    };
+  }
+
+  function loadGuardian() {
+    return loadView("guardian", async () => {
+      await LabibAPI.health();
+      return { run: lastLiveRun?.base === LabibAPI.base() ? lastLiveRun : null };
+    }, renderGuardian);
+  }
+
   function gaugeSVG(score, threshold, ok) {
     const ang = (v) => Math.PI * (1 - v / 100);
     const pt = (v, rad) => `${110 + rad * Math.cos(ang(v))},${110 - rad * Math.sin(ang(v))}`;
@@ -813,103 +1024,147 @@
     </svg><div class="g-val"><div><b>${score}</b><span class="small muted">quality score</span></div></div>`;
   }
 
-  function renderGuardian() {
+  function renderGuardian(data) {
     const sc = $("#guardianScenarios");
-    const opts = [["last", lastRun ? "My last router run" : "My last router run (none yet)"], ...Object.entries(GUARDIAN_CASES).map(([k, v]) => [k, v.label])];
-    if (guardianScenario === "last" && !lastRun) guardianScenario = "simple";
-    sc.innerHTML = opts.map(([k, l]) => `<button type="button" class="chip" data-gs="${k}" aria-pressed="${k === guardianScenario}" ${k === "last" && !lastRun ? "disabled" : ""}>${l}</button>`).join("");
+    const available = data ? data.run : lastRun;
+    const opts = [["last", available ? "My last router run" : "My last router run (none yet)"], ...Object.entries(GUARDIAN_CASES).map(([k, v]) => [k, v.label])];
+    if (guardianScenario === "last" && !available) guardianScenario = "simple";
+    sc.innerHTML = opts.map(([k, l]) => `<button type="button" class="chip" data-gs="${k}" aria-pressed="${k === guardianScenario}" ${k === "last" && !available ? "disabled" : ""}>${l}</button>`).join("");
 
-    const g = guardianRun();
+    const g = data?.run && guardianScenario === "last" ? guardianFromRoute(data.run) : guardianRun();
     const r = g.r, a = r.analysis, L = r.length;
+    const score = g.live ? g.score : g.first, passed = g.live ? g.passed : g.pass;
+    const checks = g.live ? Object.entries(g.checks).map(([k, v]) => (v ? "✓ " : "✗ ") + esc(k.replace(/_/g, " "))).join(" · ") : "";
+    const choice = g.escalated ? "Escalate to " + esc(g.escalated.name) : g.pass ? "Deliver the answer" : "Escalation needed";
     $("#gSubtitle").textContent = `“${a.text.slice(0, 80)}${a.text.length > 80 ? "…" : ""}”`;
-    $("#gStatus").innerHTML = g.pass ? '<span class="badge badge-ok">Verified</span>' : '<span class="badge badge-warn">Escalation needed</span>';
-    $("#gGauge").innerHTML = gaugeSVG(g.first, g.threshold, g.pass);
+    $("#gStatus").innerHTML = passed ? '<span class="badge badge-ok">Verified</span>' : '<span class="badge badge-warn">Escalation needed</span>';
+    $("#gGauge").innerHTML = gaugeSVG(score, g.threshold, passed);
     $("#gDetails").innerHTML = `
       <div class="grid" style="gap:.6rem">
         <div class="mini"><div class="k">First model</div><div class="v">${esc(r.chosen.name)}</div></div>
-        <div class="mini"><div class="k">Quality threshold</div><div class="v">${g.threshold} / 100</div><div class="hint">set in Settings</div></div>
-        <div class="mini"><div class="k">Verification</div><div class="v ${g.pass ? "cx-low" : "cx-high"}">${g.pass ? "Meets the bar" : "Below the bar (" + g.first + " < " + g.threshold + ")"}</div></div>
-        <div class="mini"><div class="k">Decision</div><div class="v">${g.pass ? "Deliver the answer" : "Escalate to " + esc(g.escalated.name)}</div>${g.pass ? "" : `<div class="hint">simulated re-check: ${g.second}/100</div>`}</div>
+        <div class="mini"><div class="k">Quality threshold</div><div class="v">${g.threshold} / 100</div><div class="hint">${g.live ? "" : "set in Settings"}</div></div>
+        <div class="mini"><div class="k">Verification</div><div class="v ${passed ? "cx-low" : "cx-high"}">${passed ? "Meets the bar" : "Below the bar (" + score + " < " + g.threshold + ")"}${checks ? " · " + checks : ""}</div></div>
+        <div class="mini"><div class="k">Decision</div><div class="v">${choice}</div>${g.escalated ? `<div class="hint">${g.live ? "re-check" : "simulated re-check"}: ${g.second}/100</div>` : ""}</div>
       </div>`;
 
     // Coûts : chemin LABIB (avec éventuelle escalade) vs aller directement au modèle fort
     const strong = r.strong;
-    const first = impactOf(r.chosen, L);
-    const esc2 = g.escalated ? impactOf(g.escalated, L) : { E: 0, C: 0, W: 0 };
-    const path = { E: first.E + esc2.E, C: first.C + esc2.C, W: first.W + esc2.W };
-    const direct = impactOf(strong, L);
+    const path = g.live ? g.path : { C: impactOf(r.chosen, L).C + (g.escalated ? impactOf(g.escalated, L).C : 0) };
+    const direct = g.live ? g.direct : impactOf(strong, L);
+    const items = [{ label: "LABIB path", sub: g.escalated ? "2 calls (with escalation)" : "1 call", value: path.C, color: "#0993c1" }];
+    if (direct) items.push({ label: "Straight to strong", sub: esc(strong.name), value: direct.C, color: "#a9b0a6" });
     Charts.hbars($("#gCost"), {
-      items: [
-        { label: "LABIB path", sub: g.pass ? "1 call" : "2 calls (with escalation)", value: path.C, color: "#0993c1" },
-        { label: "Straight to strong", sub: strong.name, value: direct.C, color: "#a9b0a6" }
-      ],
+      items,
       format: (v) => fmtQty("C", v)
     });
-    const diff = 1 - path.C / direct.C;
-    $("#gCost").insertAdjacentHTML("beforeend", `<p class="small" style="margin-top:.6rem">${diff > 0
-      ? `Even ${g.pass ? "" : "with the escalation, "}this path emits <b>${nf(diff * 100, 0)} % less</b> CO₂e than sending the request straight to ${esc(strong.name)}.`
-      : `Here the escalation costs <b>${nf(-diff * 100, 0)} % more</b> than going straight to ${esc(strong.name)} — the Guardian learns from such cases to route similar requests higher next time.`}</p>`);
+    if (direct?.C) {
+      const diff = 1 - path.C / direct.C;
+      $("#gCost").insertAdjacentHTML("beforeend", `<p class="small" style="margin-top:.6rem">${diff > 0
+        ? `Even ${g.escalated ? "with the escalation, " : ""}this path emits <b>${nf(diff * 100, 0)} % less</b> CO₂e than sending the request straight to ${esc(strong.name)}.`
+        : `Here ${g.live && !g.escalated ? "the path" : "the escalation"} costs <b>${nf(-diff * 100, 0)} % more</b> than going straight to ${esc(strong.name)}${g.live ? "." : " — the Guardian learns from such cases to route similar requests higher next time."}`}</p>`);
+    }
 
     // Flux d'escalade
     const steps = [
-      { t: "Route", d: `${esc(r.chosen.name)} (${TIERS[r.chosen.tier].label})`, cls: "on" },
+      { t: "Route", d: `${esc(r.chosen.name)} (${TIERS[r.chosen.tier]?.label || "—"})`, cls: "on" },
       { t: "Check", d: `Score ${g.first} vs threshold ${g.threshold}`, cls: g.pass ? "pass" : "fail" },
-      { t: "Escalate", d: g.pass ? "Not needed — skipped" : `Re-run on ${esc(g.escalated.name)} → ${g.second}/100`, cls: g.pass ? "skip" : "on" },
-      { t: "Deliver", d: g.pass ? "Answer from the light path" : "Answer from the stronger model", cls: "pass" }
+      { t: "Escalate", d: g.escalated ? `Re-run on ${esc(g.escalated.name)} → ${g.second}/100` : g.pass ? "Not needed — skipped" : "Escalation needed", cls: g.escalated ? "on" : "skip" },
+      { t: "Deliver", d: g.live && !passed ? "Below the bar" : g.escalated ? "Answer from the stronger model" : "Answer from the light path", cls: g.live && !passed ? "fail" : "pass" }
     ];
     $("#gFlow").innerHTML = steps.map((s, i) => `<div class="esc-step ${s.cls}"><div class="n">${i + 1}</div><b>${s.t}</b><span class="muted">${s.d}</span></div>`).join("");
+    return Boolean(g.live);
   }
 
   /* ---------------------------------------------------------------
      12. IMPACT ANALYTICS
      --------------------------------------------------------------- */
-  const an = { range: 30, model: "all", metric: "C" };
+  const an = { range: 30, model: "all", liveModel: "all", metric: "C", showingLive: false };
+
+  function updateModelFilter(names, model) {
+    const sel = $("#modelFilter");
+    sel.innerHTML = `<option value="all">All models</option>` + names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    sel.value = model;
+  }
+
   function initAnalytics() {
     const sel = $("#modelFilter");
-    sel.innerHTML = `<option value="all">All models</option>` + Object.keys(DEMO_MIX).map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
-    sel.addEventListener("change", () => { an.model = sel.value; renderAnalytics(); });
+    updateModelFilter(Object.keys(DEMO_MIX), an.model);
+    sel.addEventListener("change", () => {
+      if (an.showingLive) an.liveModel = sel.value;
+      else an.model = sel.value;
+      loadAnalytics();
+    });
     $("#rangeSeg").addEventListener("click", (e) => {
       const b = e.target.closest("[data-range]"); if (!b) return;
       an.range = Number(b.dataset.range);
       $$("[data-range]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      renderAnalytics();
+      loadAnalytics();
     });
     $("#metricSeg").addEventListener("click", (e) => {
       const b = e.target.closest("[data-metric]"); if (!b) return;
       an.metric = b.dataset.metric;
       $$("[data-metric]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      renderAnalytics();
+      loadAnalytics();
     });
   }
 
-  function renderAnalytics() {
+  function loadAnalytics() {
+    const range = an.range, requestedModel = an.liveModel;
+    return loadView("analytics", async () => {
+      let [timeline, names, catalogue] = await Promise.all([
+        LabibAPI.timeseries(range, requestedModel), LabibAPI.analyticsModels(), LabibAPI.catalog(1000)
+      ]);
+      const model = names.includes(requestedModel) ? requestedModel : "all";
+      if (model !== requestedModel) timeline = await LabibAPI.timeseries(range, model);
+      return { timeline, names, catalogue, model };
+    }, renderAnalytics);
+  }
+
+  function catalogueModels(data) {
+    return data.models.map((profile) => ({
+      name: profile.variant, tier: profile.tier,
+      byLength: { 1000: quantities(profile) }
+    }));
+  }
+
+  function renderAnalytics(data) {
+    const model = data ? data.model : an.model;
+    an.showingLive = Boolean(data);
+    if (data) an.liveModel = model;
+    updateModelFilter(data ? data.names : Object.keys(DEMO_MIX), model);
     const k = an.metric, bk = "b" + k;
-    const { series, total } = aggregate(an.range, an.model);
+    const baseline = data?.timeline.baseline_model || settings.baseline;
+    const { series, total } = data ? fromTimeseries(data.timeline) : aggregate(an.range, model);
     const saved = total[bk] - total[k];
     const pct = total[bk] ? (saved / total[bk]) * 100 : 0;
+    const baselineCounts = data?.timeline.total.baseline_counts;
+    const canCompare = !baselineCounts || baselineCounts["baseline_" + IMPACT_KEYS[k]] === total.count;
     const name = METRIC_NAME[k];
+    const badge = data ? '<span class="badge badge-demo">Live data</span>' : '<span class="badge badge-demo">Demo</span>';
     $("#anKpis").innerHTML =
-      kpiCard(`${name} — LABIB`, fmtQty(k, total[k], true), `${nf(total.count)} requests · last ${an.range} days`, false, '<span class="badge badge-demo">Demo</span>') +
-      kpiCard(`${name} — baseline`, fmtQty(k, total[bk], true), `same requests on ${esc(settings.baseline)}`) +
-      kpiCard(`${name} avoided`, fmtQty(k, saved, true), `<b>−${nf(pct, 0)} %</b> vs baseline`, true);
+      kpiCard(`${name} — LABIB`, fmtQty(k, total[k], true), `${nf(total.count)} requests · last ${an.range} days`, false, badge) +
+      kpiCard(`${name} — baseline`, fmtQty(k, total[bk], true), `same requests on ${esc(baseline)}`) +
+      kpiCard(`${name} avoided`, canCompare ? fmtQty(k, saved, true) : { value: "—", unit: "" },
+        canCompare ? `<b>${data && pct < 0 ? "+" + nf(-pct, 0) : "−" + nf(pct, 0)} %</b> vs baseline` : "—", true);
 
-    const div = k === "E" ? 1000 : k === "C" ? 1000 : 1000;
+    const div = 1000;
     const unit = { E: "kWh", C: "kg CO₂e", W: "L" }[k];
-    $("#anLineTitle").textContent = `${name} over time${an.model !== "all" ? " — " + an.model : ""}`;
+    $("#anLineTitle").textContent = `${name} over time${model !== "all" ? " — " + model : ""}`;
     Charts.line($("#anLine"), {
       labels: series.map((s) => s.label),
       series: [
         { name: "LABIB", color: "#0993c1", values: series.map((s) => s[k] / div) },
-        { name: `Baseline (${settings.baseline})`, color: "#a9b0a6", values: series.map((s) => s[bk] / div), dashed: true }
+        { name: `Baseline (${esc(baseline)})`, color: "#a9b0a6", values: series.map((s) => s[bk] / div), dashed: true }
       ],
       format: (v, axis) => (axis ? nf(v, v < 10 ? 1 : 0) : nf(v, 2)) + " " + unit,
       ariaLabel: `${name} over time`
     });
 
     // Comparaison modèle par modèle (données du dataset, réponse de 1 000 tokens)
-    const items = MODELS.map((m) => ({
-      label: m.name, sub: TIERS[m.tier].label + (m.local ? " · local" : "") + (m.name === an.model ? " · selected" : ""),
-      value: impactOf(m, 1000)[k], color: m.name === an.model ? "#1f2a22" : TIERS[m.tier].color
+    const models = data ? catalogueModels(data.catalogue) : MODELS;
+    const items = models.map((m) => ({
+      label: esc(m.name), sub: (TIERS[m.tier]?.label || "—") + (m.local ? " · local" : "") + (m.name === model ? " · selected" : ""),
+      value: impactOf(m, 1000)[k], color: !data && m.name === model ? "#1f2a22" : TIERS[m.tier]?.color || "#a9b0a6"
     })).sort((x, y) => x.value - y.value);
     Charts.hbars($("#anBars"), { items, format: (v) => fmtQty(k, v) });
   }
@@ -928,45 +1183,108 @@
     return { E: Math.ceil(u.E * f * 1.25), C: Math.ceil(u.C * f * 0.95), W: Math.ceil(u.W * f * 1.4) };
   }
   let budgets = store.get("budgets", null);
+  let budgetDirty = false;
+  let budgetIsLive = false;
+  let budgetSaving = false;
 
   function initBudget() {
     if (!budgets) budgets = suggestedBudgets();
-    const fill = () => { $("#bE").value = budgets.E; $("#bC").value = budgets.C; $("#bW").value = budgets.W; };
-    fill();
+    initBudgetValues();
+    $$("#budgetForm input").forEach((input) => input.addEventListener("input", () => { budgetDirty = true; }));
     $("#budgetForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const vals = { E: Number($("#bE").value), C: Number($("#bC").value), W: Number($("#bW").value) };
-      if (Object.values(vals).some((v) => !(v > 0))) { $("#budgetMsg").textContent = "Each budget must be a positive number."; return; }
-      budgets = vals; store.set("budgets", budgets); $("#budgetMsg").textContent = "";
-      renderBudget(); toast("Budgets saved");
+      if (Object.values(vals).some((v) => !(v > 0 && Number.isFinite(v)))) { $("#budgetMsg").textContent = "Each budget must be a positive number."; return; }
+      saveBudget(vals);
     });
-    $("#budgetReset").addEventListener("click", () => { budgets = suggestedBudgets(); store.set("budgets", budgets); fill(); renderBudget(); toast("Suggested budgets restored"); });
+    $("#budgetReset").addEventListener("click", () => saveBudget(null));
   }
 
-  function renderBudget() {
-    const u = monthUsage(), f = MONTH_LEN / MONTH_DAY;
+  async function saveBudget(values) {
+    if (budgetSaving) return;
+    const message = values ? "Budgets saved" : "Suggested budgets restored";
+    const base = LabibAPI.base();
+    const saveSimulation = () => {
+      budgets = values || suggestedBudgets();
+      store.set("budgets", budgets);
+      budgetDirty = false;
+      $("#budgetMsg").textContent = "";
+      if (currentView === "budget") { setViewBadges("budget", false); renderBudget(); }
+    };
+    if (!liveMode) {
+      saveSimulation();
+      toast(message);
+      return;
+    }
+
+    budgetSaving = true;
+    const buttons = $$("#budgetForm button");
+    buttons.forEach((button) => { button.disabled = true; });
+    try {
+      const payload = values ? Object.fromEntries(Object.entries(IMPACT_KEYS).map(([k, field]) => [field, values[k] * 1000]))
+        : (await LabibAPI.budget()).suggested_limits;
+      if (!liveMode || base !== LabibAPI.base()) return;
+      await LabibAPI.updateBudget(payload);
+      if (!liveMode || base !== LabibAPI.base()) return;
+      budgetDirty = false;
+      $("#budgetMsg").textContent = "";
+      toast(message);
+      if (currentView === "budget") await loadBudget();
+    } catch (error) {
+      if (!liveMode || base !== LabibAPI.base()) return;
+      if (currentView === "budget") ++viewRequest;
+      saveSimulation();
+      showFallback(error);
+    } finally {
+      budgetSaving = false;
+      buttons.forEach((button) => { button.disabled = false; });
+    }
+  }
+
+  function loadBudget() {
+    return loadView("budget", LabibAPI.budget, (data) => {
+      renderBudget(data);
+      if (data) return `Live data · Day ${data.day_of_month} of ${data.days_in_month}`;
+    });
+  }
+
+  function renderBudget(data) {
+    const u = data ? quantities(data.used, 1000) : monthUsage();
+    const limits = data ? quantities(data.limits, 1000) : budgets;
+    const projected = data ? quantities(data.projection, 1000) : null;
+    const remaining = data ? quantities(data.remaining, 1000) : null;
+    const days = data?.days_in_month || MONTH_LEN;
+    const amount = data ? (v) => v.toLocaleString("en-US", { maximumFractionDigits: 5 }) : (v) => nf(v, 0);
+    if (!budgetDirty || budgetIsLive !== Boolean(data)) {
+      initBudgetValues(limits);
+      budgetDirty = false;
+    }
+    budgetIsLive = Boolean(data);
     const defs = [
       { k: "E", name: "Energy", unit: "kWh", color: "#617b40" },
       { k: "C", name: "Carbon", unit: "kg CO₂e", color: "#0993c1" },
       { k: "W", name: "Water", unit: "L", color: "#c98a4b" }
     ];
     $("#budgetBars").innerHTML = defs.map((d) => {
-      const used = u[d.k], budget = budgets[d.k], proj = used * f;
+      const used = u[d.k], budget = limits[d.k], proj = projected ? projected[d.k] : used * (MONTH_LEN / MONTH_DAY);
       const ratio = used / budget, pratio = proj / budget;
+      const limitStatus = data ? data.status[IMPACT_KEYS[d.k]]
+        : ratio >= 1 ? "over" : pratio >= 1 ? "projected_to_exceed" : ratio >= 0.8 ? "approaching" : "ok";
       let status, cls, msg;
-      if (ratio >= 1) { status = "Over budget"; cls = "crit"; msg = `Limit exceeded by ${nf(used - budget, 0)} ${d.unit}. Route more requests to light models or raise the budget.`; }
-      else if (pratio >= 1) { status = "Projected to exceed"; cls = "warn"; msg = `At the current pace you will reach ${nf(proj, 0)} ${d.unit} by day ${MONTH_LEN} (${nf(pratio * 100, 0)} % of the limit).`; }
-      else if (ratio >= 0.8) { status = "Approaching limit"; cls = "warn"; msg = `${nf(ratio * 100, 0)} % of the limit already used.`; }
-      else { status = "On track"; cls = "ok"; msg = `Projected end of month: ${nf(proj, 0)} ${d.unit} (${nf(pratio * 100, 0)} % of the limit).`; }
+      if (limitStatus === "over") { status = "Over budget"; cls = "crit"; msg = `Limit exceeded by ${amount(used - budget)} ${d.unit}. Route more requests to light models or raise the budget.`; }
+      else if (limitStatus === "projected_to_exceed") { status = "Projected to exceed"; cls = "warn"; msg = `At the current pace you will reach ${amount(proj)} ${d.unit} by day ${days} (${nf(pratio * 100, 0)} % of the limit).`; }
+      else if (limitStatus === "approaching") { status = "Approaching limit"; cls = "warn"; msg = `${nf(ratio * 100, 0)} % of the limit already used.`; }
+      else { status = "On track"; cls = "ok"; msg = `Projected end of month: ${amount(proj)} ${d.unit} (${nf(pratio * 100, 0)} % of the limit).`; }
       const barColor = cls === "crit" ? "#c0392b" : cls === "warn" ? "#b7791f" : d.color;
+      const available = remaining ? remaining[d.k] : Math.max(0, budget - used);
       return `<div class="budget">
         <div class="budget-top"><div><b>${d.name}</b> <span class="badge badge-${cls}">${status}</span></div>
-          <div class="amount">${nf(used, 0)} <small>/ ${nf(budget, 0)} ${d.unit}</small></div></div>
+          <div class="amount">${amount(used)} <small>/ ${amount(budget)} ${d.unit}</small></div></div>
         <div class="progress" role="progressbar" aria-label="${d.name} budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ratio * 100)}">
           <div class="bar" data-w="${Math.min(100, ratio * 100)}" style="background:${barColor}"></div>
           <div class="proj" style="left:${Math.min(100, pratio * 100)}%"></div>
         </div>
-        <div class="budget-stats"><span>Used: ${nf(ratio * 100, 0)} % · <span class="muted">| marker = end-of-month projection</span></span><span>Remaining: ${nf(Math.max(0, budget - used), 0)} ${d.unit}</span><span>Projection: ${nf(proj, 0)} ${d.unit}</span></div>
+        <div class="budget-stats"><span>Used: ${nf(ratio * 100, 0)} % · <span class="muted">| marker = end-of-month projection</span></span><span>Remaining: ${amount(available)} ${d.unit}</span><span>Projection: ${amount(proj)} ${d.unit}</span></div>
         <div class="alert ${cls}">${msg}</div>
       </div>`;
     }).join("");
@@ -983,6 +1301,7 @@
     powerful: { label: "Powerful", color: "#6e4630", f: D.tiers.powerful }
   };
   let mix = store.get("mix", { light: 50, medium: 40, powerful: 10 });
+  let whatIfTimer;
 
   function demoMixPreset() {
     const s = tierShares(30), tot = s.light + s.medium + s.reasoning + s.powerful;
@@ -1032,13 +1351,30 @@
 
     const N = Math.max(0, Number($("#volume").value) || 0);
     const baseKey = $("#baselineMix").value;
+    clearTimeout(whatIfTimer);
+    whatIfTimer = loadView("whatif", () => LabibAPI.simulator({
+      requests_count: Math.trunc(N), reply_length: 1000,
+      lightweight_pct: mix.light, medium_pct: mix.medium, powerful_pct: mix.powerful
+    }), (data) => drawWhatIf(N, baseKey, data), liveMode ? 250 : 0);
+  }
+
+  function drawWhatIf(volume, baseKey, data) {
+    const N = data ? data.requests_count : volume;
+    const factors = data?.tier_factors_per_request;
+    const t = factors ? Object.fromEntries(Object.entries(WI_TIERS).map(([key, tier]) => [
+      key, { ...tier, f: quantities(factors[key]) }
+    ])) : WI_TIERS;
+    for (const [key, tier] of Object.entries(t)) {
+      $("#mix label[for='mix-" + key + "'] .hint").textContent = `${nf(tier.f.E, 2)} Wh/req.`;
+    }
     const after = { E: 0, C: 0, W: 0 }, before = { E: 0, C: 0, W: 0 };
     for (const k of ["E", "C", "W"]) {
-      after[k] = N * Object.entries(WI_TIERS).reduce((a, [tk, t]) => a + (mix[tk] / 100) * t.f[k], 0);
-      before[k] = N * WI_TIERS[baseKey].f[k];
+      after[k] = data ? data.scenario[IMPACT_KEYS[k]]
+        : N * Object.entries(t).reduce((a, [tk, tier]) => a + (mix[tk] / 100) * tier.f[k], 0);
+      before[k] = data && baseKey === "powerful" ? data.baseline_all_powerful[IMPACT_KEYS[k]] : N * t[baseKey].f[k];
     }
     const sav = (k) => (before[k] ? 1 - after[k] / before[k] : 0);
-    $("#wiSubtitle").textContent = `${nf(N)} requests / month · 1,000-token replies`;
+    $("#wiSubtitle").textContent = `${nf(N)} requests / month · ${nf(data?.reply_length || 1000)}-token replies`;
     const s = sav("C");
     $("#wiBanner").innerHTML = s >= 0
       ? `<span class="pct">−${nf(s * 100, 0)} %</span><span>estimated CO₂e vs ${baseKey === "powerful" ? "100 % powerful" : "100 % medium"}<br><span class="small" style="font-weight:500">${fmtQty("C", before.C - after.C)} avoided per month</span></span>`
@@ -1053,23 +1389,26 @@
       </div></div>`;
     }).join("");
 
-    const t = WI_TIERS;
+    const shares = data?.distribution_pct || mix;
+    const provenance = factors
+      ? `<span class="c">// Tier factors from the dataset · ${Object.entries(factors).map(([key, value]) =>
+        `${t[key].label}: ${esc(value.cluster_ids.join(" + "))} (catalogue)`
+      ).join(" · ")}</span>`
+      : `<span class="c">// Tier factors = median of each model family in the dataset</span><br>` +
+        `<span class="c">// (log energy, log latency, log throughput, coding & reasoning scores) — Lightweight: ${t.light.f.n} models,</span><br>` +
+        `<span class="c">// Medium: ${t.medium.f.n} models (medium + efficient-reasoning groups), Powerful: ${t.powerful.f.n} models.</span>`;
     $("#formula").innerHTML =
       `<span class="c">// Impact per month = N × Σ (share of tier × median impact of tier)</span><br>` +
-      `Energy = ${nf(N)} × (${mix.light}% × ${t.light.f.E} + ${mix.medium}% × ${t.medium.f.E} + ${mix.powerful}% × ${t.powerful.f.E}) Wh = <b>${fmtQty("E", after.E)}</b><br>` +
-      `Carbon = ${nf(N)} × (${mix.light}% × ${t.light.f.C} + ${mix.medium}% × ${t.medium.f.C} + ${mix.powerful}% × ${t.powerful.f.C}) g = <b>${fmtQty("C", after.C)}</b><br>` +
-      `Water&nbsp; = ${nf(N)} × (${mix.light}% × ${t.light.f.W} + ${mix.medium}% × ${t.medium.f.W} + ${mix.powerful}% × ${t.powerful.f.W}) mL = <b>${fmtQty("W", after.W)}</b><br><br>` +
-      `<span class="c">// Tier factors = median of each model group found by K-Means clustering of the dataset</span><br>` +
-      `<span class="c">// (log energy, log latency, log throughput, coding & reasoning scores) — Lightweight: ${t.light.f.n} models,</span><br>` +
-      `<span class="c">// Medium: ${t.medium.f.n} models (medium + efficient-reasoning groups), Powerful: ${t.powerful.f.n} models.</span>`;
+      `Energy = ${nf(N)} × (${shares.light}% × ${t.light.f.E} + ${shares.medium}% × ${t.medium.f.E} + ${shares.powerful}% × ${t.powerful.f.E}) Wh = <b>${fmtQty("E", after.E)}</b><br>` +
+      `Carbon = ${nf(N)} × (${shares.light}% × ${t.light.f.C} + ${shares.medium}% × ${t.medium.f.C} + ${shares.powerful}% × ${t.powerful.f.C}) g = <b>${fmtQty("C", after.C)}</b><br>` +
+      `Water&nbsp; = ${nf(N)} × (${shares.light}% × ${t.light.f.W} + ${shares.medium}% × ${t.medium.f.W} + ${shares.powerful}% × ${t.powerful.f.W}) mL = <b>${fmtQty("W", after.W)}</b><br><br>` +
+      provenance;
   }
 
   /* ---------------------------------------------------------------
      15. SETTINGS
      --------------------------------------------------------------- */
   function initSettings() {
-    $("#sBaseline").innerHTML = MODELS.slice().sort((a, b) => impactOf(b, 1000).C - impactOf(a, 1000).C)
-      .map((m) => `<option value="${esc(m.name)}">${esc(m.name)} — ${fmtQty("C", impactOf(m, 1000).C)}</option>`).join("");
     $("#sThreshold").addEventListener("input", () => ($("#sThresholdVal").textContent = $("#sThreshold").value));
     $("#testBackend").addEventListener("click", async () => {
       const previous = LabibAPI.base();
@@ -1092,17 +1431,23 @@
     });
     $("#resetAll").addEventListener("click", () => {
       store.clear();
-      settings = { ...DEFAULT_SETTINGS }; liveRuns = []; lastRun = null; budgets = suggestedBudgets(); mix = { light: 50, medium: 40, powerful: 10 };
-      applySettings(); buildTraffic(); renderSettings(); initBudgetValues();
+      settings = { ...DEFAULT_SETTINGS }; liveRuns = []; lastRun = null; lastLiveRun = null;
+      budgets = suggestedBudgets(); mix = { light: 50, medium: 40, powerful: 10 }; budgetDirty = false;
+      applySettings(); buildTraffic(); setMode("sim"); initBudgetValues();
       $("#settingsMsg").textContent = "Demo data and settings reset.";
       toast("Reset complete");
     });
   }
-  function initBudgetValues() { $("#bE").value = budgets.E; $("#bC").value = budgets.C; $("#bW").value = budgets.W; }
+  function initBudgetValues(limits = budgets) { $("#bE").value = limits.E; $("#bC").value = limits.C; $("#bW").value = limits.W; }
 
-  function renderSettings() {
+  function renderSettings(data) {
+    const models = data ? catalogueModels(data) : MODELS;
+    $("#sBaseline").innerHTML = models.slice().sort((a, b) => impactOf(b, 1000).C - impactOf(a, 1000).C)
+      .map((m) => `<option value="${esc(m.name)}">${esc(m.name)} — ${fmtQty("C", impactOf(m, 1000).C)}</option>`).join("");
     $("#sThreshold").value = settings.threshold; $("#sThresholdVal").textContent = settings.threshold;
-    $("#sPriority").value = settings.priority; $("#sBaseline").value = settings.baseline; $("#sLocal").value = settings.local;
+    $("#sPriority").value = settings.priority;
+    $("#sBaseline").value = models.some((m) => m.name === settings.baseline) ? settings.baseline : data?.baseline_model || DEFAULT_SETTINGS.baseline;
+    $("#sLocal").value = settings.local;
     $("#sBadges").checked = settings.badges; $("#sSources").checked = settings.sources;
     $("#sBackend").value = LabibAPI.base();
   }
@@ -1115,6 +1460,7 @@
      16. Initialisation
      --------------------------------------------------------------- */
   function init() {
+    LabibFootprint.init();
     buildTraffic();
     initRouter(); Labib.init(); initLive(); initAnalytics(); initBudget(); initWhatIf(); initSettings();
     applySettings();
@@ -1124,7 +1470,7 @@
     document.addEventListener("click", (e) => { const g = e.target.closest("[data-goto]"); if (g) go(g.dataset.goto); });
     $("#guardianScenarios").addEventListener("click", (e) => {
       const b = e.target.closest("[data-gs]"); if (!b || b.disabled) return;
-      guardianScenario = b.dataset.gs; renderGuardian();
+      guardianScenario = b.dataset.gs; loadGuardian();
     });
     window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
 
@@ -1138,7 +1484,7 @@
     $("#aboutList").innerHTML = [
       `<b>Model impacts</b> — ${esc(D.source.name)}; ${esc(D.source.period)}. ${esc(D.source.basis)}.`,
       `<b>Nature of the figures</b> — ${esc(D.source.note)}`,
-      `<b>Tiers</b> — K-Means clustering of 70 models on energy, latency, throughput, coding and reasoning scores (4 groups).`,
+      `<b>Familles</b> — Les modèles sont regroupés d’après leur consommation, leurs capacités et leur vitesse.`,
       `<b>Traffic, budgets, quality scores</b> — simulated for this demo and labelled “Demo”.`,
       `<b>Local models</b> — impacts use the dataset's cloud figure for the same model as a proxy; real local consumption must be measured.`,
       `<b>No LLM API</b> is called by this prototype.`

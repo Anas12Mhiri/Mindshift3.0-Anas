@@ -9,14 +9,12 @@ Sources possibles :
 from app.config import settings
 from app.services import catalog
 
-
-def _proxy_cif() -> float:
-    return settings.local_cif_kg_per_kwh or catalog.median_of("cif") or 0.34
+SOURCES = ("measured_gpu", "dataset_profile", "dataset_proxy", "cluster_proxy")
 
 
-def _proxy_wue_source() -> float:
-    # L/kWh = mL/Wh : eau consommée en amont pour produire l'électricité
-    return catalog.median_of("wue_source") or 4.35
+def source_list(*values: str) -> list[str]:
+    available = {source for value in values for source in value.split("+")}
+    return [source for source in SOURCES if source in available]
 
 
 def for_profile(profile: dict, source: str) -> dict:
@@ -29,31 +27,31 @@ def for_profile(profile: dict, source: str) -> dict:
     }
 
 
-def for_local(profile: dict | None, measured: dict | None) -> dict:
-    if measured:
+def for_local(profile: dict, measured: dict | None) -> dict:
+    cif = (settings.local_cif_kg_per_kwh or catalog.median_of("cif")) if measured else None
+    wue = catalog.median_of("wue_source") if measured else None
+    if measured and cif is not None and wue is not None:
         wh = measured["energy_wh"]
-        cif = _proxy_cif()
         out = {
-            "energy_wh": round(wh, 5), "carbon_g": round(wh * cif, 5), "water_ml": round(wh * _proxy_wue_source(), 4),
+            "energy_wh": round(wh, 5), "carbon_g": round(wh * cif, 5), "water_ml": round(wh * wue, 4),
             "source": "measured_gpu", "measurement": measured,
             "carbon_factor_kg_per_kwh": cif,
             "carbon_factor_source": "LOCAL_CIF_KG_PER_KWH (.env)" if settings.local_cif_kg_per_kwh else "dataset median CIF (proxy)",
             "warning": "Energy measured on the GPU only (nvidia-smi); CPU/RAM not included. Carbon and water use conversion factors.",
         }
-        if profile:
+        if profile.get("proxy") == "same_model_in_dataset":
             out["same_model_in_datacenter"] = for_profile(profile, "dataset_profile")
         return out
-    if profile:
-        src = "dataset_proxy" if profile.get("proxy") == "same_model_in_dataset" else "cluster_proxy"
-        out = for_profile(profile, src)
-        out["warning"] = ("No GPU measurement available: the dataset value for the same model in a datacenter is used as a proxy."
-                          if src == "dataset_proxy" else
-                          "No GPU measurement and model not in the dataset: median of the light cluster used as a proxy.")
-        return out
-    return {"energy_wh": 0, "carbon_g": 0, "water_ml": 0, "source": "unknown", "warning": "No reference available."}
+    src = "dataset_proxy" if profile.get("proxy") == "same_model_in_dataset" else "cluster_proxy"
+    out = for_profile(profile, src)
+    reason = "Dataset conversion factors unavailable" if measured else "No GPU measurement available"
+    reference = "same model in a datacenter" if src == "dataset_proxy" else "light cluster median"
+    out["warning"] = f"{reason}: using the {reference} as a proxy."
+    return out
 
 
 def add(a: dict, b: dict) -> dict:
     return {**a, "energy_wh": round(a["energy_wh"] + b["energy_wh"], 5), "carbon_g": round(a["carbon_g"] + b["carbon_g"], 5),
             "water_ml": round(a["water_ml"] + b["water_ml"], 4), "source": f"{a['source']}+{b['source']}",
-            "includes_escalation": True}
+            "sources": source_list(a["source"], b["source"]), "includes_escalation": True,
+            "warning": f"{a['warning']} Includes the cloud retry ({b['warning']})"}

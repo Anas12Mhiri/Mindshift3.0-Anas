@@ -16,28 +16,76 @@ window.LabibAPI = (function () {
   }
 
   /** fetch avec délai maximal et message d'erreur lisible */
-  async function call(path, options = {}, timeoutMs = 8000) {
+  async function call(path, options = {}, timeoutMs = 8000, onSelection) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const res = await fetch(base() + path, { ...options, signal: ctrl.signal, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers };
+      const url = path.startsWith("/api/") ? new URL(path, base()) : base() + path;
+      const res = await fetch(url, { ...options, signal: ctrl.signal, headers });
+      if (res.ok && onSelection && res.headers.get("content-type")?.includes("application/x-ndjson")) {
+        return await readRoute(res, onSelection);
+      }
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(typeof data?.detail === "string" ? data.detail : `HTTP ${res.status}`);
+      if (data === null) throw new Error("The backend did not return JSON.");
       return data;
     } catch (e) {
-      if (e.name === "AbortError") throw new Error("The backend did not answer in time.");
-      if (e instanceof TypeError) throw new Error("Backend unreachable — is it running on " + base() + " ?");
+      if (e.name === "AbortError" || e instanceof TypeError) {
+        throw Object.assign(new Error("Backend unreachable"), { unreachable: true });
+      }
       throw e;
     } finally {
       clearTimeout(timer);
     }
   }
 
+  async function readRoute(response, onSelection) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        buffer += decoder.decode(value, { stream: !done });
+        const lines = buffer.split("\n");
+        buffer = done ? "" : lines.pop();
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const event = JSON.parse(line);
+          if (event.type === "selected") {
+            try { onSelection(event.routing); } catch (_) { /* Le chat continue. */ }
+          }
+          if (event.type === "result") return event.result;
+          if (event.type === "error") throw new Error(event.detail);
+        }
+        if (done) throw new Error("The connection closed before the answer arrived.");
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+
   return {
     base, setBase, DEFAULT,
-    health: () => call("/health", {}, 4000),
+    health: () => call("/health"),
     // Une vraie exécution de LLM peut être longue : 5 minutes maximum
-    route: (payload) => call("/route", { method: "POST", body: JSON.stringify(payload) }, 300000),
+    route: (payload, onSelection) => call("/route", {
+      method: "POST", body: JSON.stringify(payload),
+      headers: onSelection ? { Accept: "application/x-ndjson" } : {}
+    }, 300000, onSelection),
+    estimate: (prompt, modelVariant) => call("/api/estimate", {
+      method: "POST", body: JSON.stringify({ prompt, model_variant: modelVariant })
+    }, 410),
+    modelInfo: () => call("/api/model-info"),
     summary: () => call("/analytics/summary"),
+    timeseries: (days, model = "all") => call(`/analytics/timeseries?days=${days}&model=${encodeURIComponent(model)}`),
+    modelUsage: (days = 30) => call(`/analytics/model-usage?days=${days}`),
+    history: (limit = 8) => call(`/analytics/history?limit=${limit}`),
+    analyticsModels: () => call("/analytics/models"),
+    catalog: (length = 1000) => call(`/catalog?length=${length}`),
+    budget: () => call("/budget"),
+    updateBudget: (limits) => call("/budget", { method: "PUT", body: JSON.stringify(limits) }),
+    simulator: (payload) => call("/simulator", { method: "POST", body: JSON.stringify(payload) }),
   };
 })();

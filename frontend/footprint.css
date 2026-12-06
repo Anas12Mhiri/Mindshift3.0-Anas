@@ -1,0 +1,131 @@
+.impact-toast,
+.impact-dialog {
+  --impact-paper: #fffdf9;
+  --impact-ink: #213126;
+  --impact-muted: #48594d;
+  --impact-line: #d9e1d5;
+  --impact-soft: #eaf0e4;
+  color: var(--impact-ink);
+  background: var(--impact-paper);
+  border: 1px solid var(--impact-line);
+  box-shadow: 0 1rem 3rem #21312624;
+}
+
+.impact-toast {
+  position: fixed;
+  z-index: 85;
+  inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+  width: min(25rem, calc(100% - 2rem));
+  padding: 1rem 1.15rem;
+  border-radius: 1rem;
+  animation: impact-arrive .2s ease-out;
+}
+
+body:has(.impact-toast:not([hidden])) > .toast.show {
+  top: max(1rem, env(safe-area-inset-top));
+  bottom: auto;
+}
+
+@keyframes impact-arrive {
+  from { opacity: 0; transform: translateY(.4rem); }
+}
+
+.impact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+}
+
+.impact-family {
+  border-radius: 999px;
+  background: var(--impact-soft);
+  color: var(--impact-ink);
+  font-weight: 650;
+  font-size: .8rem;
+  padding: .25rem .65rem;
+}
+
+.impact-close {
+  display: grid;
+  place-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border: 0;
+  border-radius: .45rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+.impact-close:hover { background: var(--impact-soft); }
+.impact-message { font-size: 1rem; font-weight: 650; margin: .45rem 0 .3rem; }
+.impact-note { color: var(--impact-muted); font-size: .875rem; margin: .4rem 0; }
+.impact-more { margin-top: .55rem; }
+.impact-toast .impact-more { color: var(--impact-ink); border-color: var(--impact-line); }
+.impact-session { margin: 0; }
+
+.impact-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 1.2rem;
+  border-radius: 1rem;
+  overflow: auto;
+}
+
+.impact-dialog::backdrop { background: #17221bb0; }
+.impact-dialog h2 { margin: 0; font-size: 1.2rem; color: inherit; }
+.impact-facts { margin: .9rem 0 .55rem; display: grid; gap: .45rem; }
+.impact-facts > div { display: grid; grid-template-columns: minmax(7rem, 1fr) 1.4fr; gap: .75rem; }
+.impact-facts dt { color: var(--impact-muted); }
+.impact-facts dd { margin: 0; font-weight: 650; }
+.impact-suggestion { background: var(--impact-soft); border-radius: .65rem; padding: .6rem .75rem; margin: .75rem 0; }
+.impact-explanation { margin-top: .85rem; border-top: 1px solid var(--impact-line); padding-top: .65rem; }
+.impact-explanation summary { cursor: pointer; font-weight: 650; }
+.impact-explanation figure { margin: .5rem 0 0; }
+.impact-explanation figcaption { font-size: .8rem; color: var(--impact-muted); }
+.impact-explanation canvas { display: block; width: 100%; height: 15rem; }
+.impact-legend { display: flex; flex-wrap: wrap; gap: .25rem .8rem; list-style: none; margin: .25rem 0 0; padding: 0; font-size: .75rem; }
+.impact-legend li { display: flex; align-items: center; gap: .35rem; }
+.impact-legend i { width: .55rem; height: .55rem; border-radius: 50%; display: inline-block; }
+
+.impact-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 540px) {
+  .impact-toast {
+    width: 100%;
+    inset: auto 0 0;
+    border-radius: .9rem .9rem 0 0;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .impact-explanation canvas { height: 12rem; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .impact-toast,
+  .impact-dialog {
+    color-scheme: dark;
+    --impact-paper: #1e2924;
+    --impact-ink: #edf4ed;
+    --impact-muted: #becec2;
+    --impact-line: #42554a;
+    --impact-soft: #304438;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .impact-toast { animation: none; }
+}

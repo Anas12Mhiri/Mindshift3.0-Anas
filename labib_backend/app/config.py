@@ -2,7 +2,9 @@
 import json
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -45,9 +47,25 @@ class Settings(BaseSettings):
     # --- Catalogue issu du clustering (outputs/ du dépôt) ---
     model_profiles_path: str = "data/model_profiles.csv"
     cluster_profiles_path: str = "data/cluster_profiles.csv"
+    cluster_assignments_path: str = "data/cluster_assignments.csv"
+    clustering_preprocessing_path: str = "data/clustering_preprocessing.joblib"
+    clustering_model_path: str = "data/clustering_model.joblib"
+    allowed_clusters: dict[Literal["low", "medium", "high"], list[Literal["C1", "C2", "C3", "C4"]]] = {
+        "low": ["C1", "C2"],
+        "medium": ["C2", "C3"],
+        "high": ["C3", "C4"],
+    }
     min_retained_days: int = 7            # écarte les modèles mesurés trop peu de jours
     baseline_model: str = "GPT-5 (high)"  # référence « tout au modèle fort »
     quality_threshold_pct: float = 70.0   # % du meilleur score disponible pour une tâche difficile
+
+    estimate_default_variant: str = "Llama 3.1 8B"
+    estimate_rate_limit: int = Field(default=60, ge=1)
+    estimate_timeout_ms: int = Field(default=250, ge=10, le=5000)
+    estimate_workers: int = Field(default=2, ge=1, le=16)
+    estimate_model_dir: str = "models"
+    efficiency_ranking_path: str = "../outputs/model_efficiency_ranking.csv"
+    footprint_families_path: str = "data/footprint_families.json"
 
     # --- Exécution locale ---
     local_engine: str = "ollama"          # "ollama" ou "freetoken"
@@ -72,6 +90,13 @@ class Settings(BaseSettings):
     default_water_budget_ml: float = 5000.0
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    @field_validator("allowed_clusters")
+    @classmethod
+    def validate_allowed_clusters(cls, clusters):
+        if set(clusters) != {"low", "medium", "high"} or not all(clusters.values()):
+            raise ValueError("ALLOWED_CLUSTERS needs at least one cluster for low, medium and high")
+        return {level: list(dict.fromkeys(ids)) for level, ids in clusters.items()}
 
     @property
     def cors_origins_list(self) -> list[str]:

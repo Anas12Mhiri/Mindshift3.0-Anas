@@ -1,1 +1,6 @@
 Data/
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+/labib_backend/*.db*

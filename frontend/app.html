@@ -6,6 +6,7 @@
   <title>LABIB — Dashboard</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="footprint.css">
 </head>
 <body>
 <div class="app">
@@ -153,7 +154,7 @@
             <!-- Saisie de la requête, dans la même case -->
             <form id="routerForm" class="console-form" novalidate>
               <label class="field" for="promptInput">Your request</label>
-              <textarea id="promptInput" placeholder="e.g. Summarize this meeting transcript in five bullet points…" aria-describedby="promptHelp"></textarea>
+              <textarea id="promptInput" maxlength="20000" placeholder="e.g. Summarize this meeting transcript in five bullet points…" aria-describedby="promptHelp"></textarea>
               <div class="console-row">
                 <div id="promptHelp" class="hint"><span id="charCount">0</span> characters · try an example:</div>
                 <div class="examples" id="examples"></div>
@@ -188,6 +189,7 @@
                 <button type="submit" class="btn btn-primary" id="routeBtn">Analyze &amp; Route</button>
                 <button type="button" class="btn btn-ghost" id="clearBtn">Clear</button>
                 <p class="hint" id="formMsg" role="status"></p>
+              <p class="hint impact-session" id="impactSession" lang="fr" hidden></p>
                 <div class="labib-preview">
                   <span class="hint">Preview a state:</span>
                   <div class="chips" id="labibPreview" role="group" aria-label="Preview Labib states"></div>
@@ -407,10 +409,47 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<p class="impact-sr-only" id="impactAnnouncement" role="status" aria-live="polite" aria-atomic="true" lang="fr"></p>
+<aside class="impact-toast" id="impactToast" aria-labelledby="impactMessage" lang="fr" hidden>
+  <div class="impact-top">
+    <span class="impact-family" id="impactFamily"></span>
+    <button class="impact-close" id="impactDismiss" type="button" aria-label="Fermer">×</button>
+  </div>
+  <p class="impact-message" id="impactMessage"></p>
+  <p class="impact-note" id="impactEquivalent"></p>
+  <button class="btn btn-sm btn-ghost impact-more" id="impactMore" type="button">En savoir plus</button>
+</aside>
+<dialog class="impact-dialog" id="impactDetails" aria-labelledby="impactTitle" lang="fr">
+  <div class="impact-top">
+    <h2 id="impactTitle">Votre consommation estimée</h2>
+    <button class="impact-close" id="impactCloseDetails" type="button" aria-label="Fermer">×</button>
+  </div>
+  <p class="impact-note" id="impactContext"></p>
+  <dl class="impact-facts">
+    <div><dt id="impactCarbonLabel">Émissions</dt><dd id="impactCarbon"></dd></div>
+    <div><dt id="impactRangeLabel">Fourchette d’énergie</dt><dd id="impactRange"></dd></div>
+    <div><dt id="impactFamilyLabel">Famille</dt><dd id="impactFamilyDetails"></dd></div>
+  </dl>
+  <p class="impact-note" id="impactFamilyDescription"></p>
+  <p class="impact-suggestion" id="impactSuggestion" hidden></p>
+  <p class="impact-note" id="impactBounds" hidden></p>
+  <details class="impact-explanation" id="impactExplanation">
+    <summary id="impactHowLabel">Comment ça marche</summary>
+    <div id="impactExplanationText"></div>
+    <figure id="impactFigure" hidden>
+      <figcaption id="impactChartCaption"></figcaption>
+      <canvas id="impactChart" role="img" aria-label="Comparaison de l’énergie et de l’indice de capacités par famille"></canvas>
+      <ul class="impact-legend" id="impactChartLegend"></ul>
+    </figure>
+    <p id="impactChartStatus" class="impact-note" aria-live="polite"></p>
+  </details>
+</dialog>
 
 <script src="data.js"></script>
 <script src="charts.js"></script>
 <script src="api.js"></script>
+<script src="footprint-config.js"></script>
+<script src="footprint.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
