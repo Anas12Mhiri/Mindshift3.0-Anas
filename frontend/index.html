@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LABIB — Use the right AI. Not the biggest one.</title>
+  <meta name="description" content="LABIB routes every request to the smallest LLM that meets the quality you need, cutting energy, carbon and water.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <header class="l-nav" id="top">
+    <div class="l-container">
+      <a class="brand" href="#top" aria-label="LABIB home">
+        <span class="brand-mark"><img src="assets/labib-head.png" alt=""></span>
+        <span>LABIB<b>.</b></span>
+      </a>
+      <nav class="l-links" id="landingLinks" aria-label="Main">
+        <a href="#problem">Problem</a>
+        <a href="#solution">Solution</a>
+        <a href="#how">How it works</a>
+        <a class="btn btn-primary btn-sm" href="app.html#router">Try LABIB</a>
+      </nav>
+      <button class="l-menu-btn" id="landingMenu" aria-label="Open menu" aria-expanded="false" aria-controls="landingLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== HERO 3D =====================
+         Calques (de l'arrière vers l'avant) :
+         1. anneau de mots qui tourne en 3D (CSS)        → .h3d-ring
+         2. « Green Planet » procédurale (three.js)      → #core3d
+         3. Labib : image fournie, en relief, suit la souris → .l3d
+         4. textes, boutons, légendes                     → .h3d-ui
+    ====================================================== -->
+    <section class="hero3d" aria-labelledby="heroTitle">
+      <div class="h3d-ring" aria-hidden="true">
+        <div class="h3d-stage">
+          <span class="h3d-word" style="transform:rotateY(0deg) translateZ(var(--ring-r)) rotateY(180deg);animation-delay:-12.00s"><span class="h3d-rise" style="animation-delay:-12.00s"><span class="h3d-cond">ENERGY</span></span></span>
+          <span class="h3d-word" style="transform:rotateY(72deg) translateZ(var(--ring-r)) rotateY(180deg);animation-delay:-31.20s"><span class="h3d-rise" style="animation-delay:-31.20s"><span class="h3d-cond">CARBON</span></span></span>
+          <span class="h3d-word" style="transform:rotateY(144deg) translateZ(var(--ring-r)) rotateY(180deg);animation-delay:-26.40s"><span class="h3d-rise" style="animation-delay:-26.40s"><span class="h3d-cond">WATER</span></span></span>
+          <span class="h3d-word" style="transform:rotateY(216deg) translateZ(var(--ring-r)) rotateY(180deg);animation-delay:-21.60s"><span class="h3d-rise" style="animation-delay:-21.60s"><span class="h3d-cond">QUALITY</span></span></span>
+          <span class="h3d-word" style="transform:rotateY(288deg) translateZ(var(--ring-r)) rotateY(180deg);animation-delay:-16.80s"><span class="h3d-rise" style="animation-delay:-16.80s"><span class="h3d-cond">CHOICE</span></span></span>
+        </div>
+      </div>
+
+      <div class="h3d-core" id="core3d" aria-hidden="true"><div class="h3d-orb"></div></div>
+
+      <!-- Labib en relief : plusieurs copies décalées en profondeur donnent une épaisseur -->
+      <div class="l3d" id="labib3d">
+        <div class="l3d-halo" aria-hidden="true"></div>
+        <div class="l3d-tilt">
+          <div class="l3d-float">
+              <img class="l3d-depth" src="assets/labib.png" alt="" style="--z:-2px">
+              <img class="l3d-depth" src="assets/labib.png" alt="" style="--z:-4px">
+              <img class="l3d-depth" src="assets/labib.png" alt="" style="--z:-6px">
+              <img class="l3d-depth" src="assets/labib.png" alt="" style="--z:-8px">
+              <img class="l3d-depth" src="assets/labib.png" alt="" style="--z:-10px">
+              <img class="l3d-depth" src="assets/labib.png" alt="" style="--z:-12px">
+            <img class="l3d-main" src="assets/labib.png" alt="Labib, your eco-routing guide">
+          </div>
+        </div>
+        <div class="l3d-shadow" aria-hidden="true"></div>
+        <div class="l3d-pill"><b>Labib</b><span>Your Eco-Routing Guide</span></div>
+      </div>
+
+      <div class="h3d-ui">
+        <div class="h3d-captions" aria-hidden="true">
+          <p>227× ENERGY GAP BETWEEN THE LIGHTEST AND THE HEAVIEST MODEL</p>
+          <p>SAME MODEL, 7× MORE ENERGY WHEN IT “THINKS” HARDER</p>
+          <p>−76 % ENERGY FOR ONLY 2 POINTS OF QUALITY</p>
+        </div>
+
+        <div class="h3d-copy">
+          <span class="eyebrow">Sustainable AI routing</span>
+          <h1 id="heroTitle">Use the right AI.<br><em>Not the biggest one.</em></h1>
+          <p>Every request goes to the lightest model that still meets your quality bar — on your own machine or in the cloud.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="app.html#router">Try LABIB
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#how">Explore how it works</a>
+          </div>
+        </div>
+
+        <div class="h3d-manifesto">
+          <p>LABIB reads each request, estimates the intelligence it really needs and routes it — less energy, less carbon, less water.</p>
+          <div class="hero-proof"><span><b>81</b> models</span><span><b>59,926</b> snapshots</span><span><b>8</b> providers</span></div>
+        </div>
+
+        <div class="h3d-ruler left" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>LOCAL · CLOUD · CO₂ · H₂O</span></div>
+        <div class="h3d-ruler right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>LIGHT · MEDIUM · POWERFUL</span></div>
+        <div class="h3d-scroll" aria-hidden="true">Scroll</div>
+      </div>
+      <div class="h3d-grain" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===================== BANDEAU DONNÉES ===================== -->
+    <div class="strip">
+      <div class="l-container">
+        <span>Built on <b>MindShift 3.0</b> — <b>master_environmental_dataset.csv</b></span>
+        <span>Energy · Carbon · Water · Latency · <b>22 quality benchmarks</b></span>
+        <span>Period analysed: <b>Sep 2025 → May 2026</b></span>
+      </div>
+    </div>
+
+    <!-- ===================== PROBLÈME ===================== -->
+    <section class="section" id="problem">
+      <div class="l-container">
+        <div class="section-head reveal">
+          <div class="kicker">The problem</div>
+          <h2>We send every question to the biggest brain in the room.</h2>
+          <p>Fixing a typo and proving a theorem often go to the same flagship model, with the reasoning dial turned up.
+             The data shows how much that habit costs.</p>
+        </div>
+        <div class="problem-grid">
+          <article class="stat-card reveal">
+            <div class="big">227<small>×</small></div>
+            <h3>Energy gap between models</h3>
+            <p>From 0.16 Wh to 35 Wh for the same 1,000-token reply — between the most frugal and the most energy-hungry model in the dataset.</p>
+          </article>
+          <article class="stat-card reveal">
+            <div class="big">7<small>×</small></div>
+            <h3>Same model, more “thinking”</h3>
+            <p>GPT-5 uses 2.9 Wh with minimal reasoning and 21.4 Wh with high reasoning. The model is the same; only the setting changes.</p>
+          </article>
+          <article class="stat-card reveal">
+            <div class="big">−76<small>%</small></div>
+            <h3>Energy saved, 2 points lost</h3>
+            <p>On instruction following, GPT-5 mini (medium) scores 71 vs 73 for GPT-5 (high), for 5.1 Wh instead of 21.4 Wh.</p>
+          </article>
+        </div>
+        <p class="source-note reveal">Source: cleaned MindShift 3.0 dataset, median of unique measurements, 1,000 generated tokens. Values are modelled estimates, not metered measurements.</p>
+      </div>
+    </section>
+
+    <!-- ===================== SOLUTION ===================== -->
+    <section class="section solution" id="solution">
+      <div class="l-container">
+        <div class="section-head reveal">
+          <div class="kicker">The solution</div>
+          <h2>The minimum intelligence necessary — and a safety net.</h2>
+          <p>LABIB is five small, cooperating modules. Together they pick the lightest adequate model, check the answer, and keep your organisation inside its environmental budget.</p>
+        </div>
+        <div class="modules">
+          <article class="module reveal">
+            <div class="ico ico-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6l4 6h6M4 18h6l4-6"/><circle cx="20" cy="12" r="1.5"/></svg></div>
+            <h3>Smart Router</h3>
+            <p>Estimates task type, complexity and reply length, then picks the lightest model meeting the quality floor.</p>
+          </article>
+          <article class="module reveal">
+            <div class="ico ico-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+            <h3>Quality Guardian</h3>
+            <p>Scores the answer and escalates to a stronger model only when the bar is not met.</p>
+          </article>
+          <article class="module reveal">
+            <div class="ico ico-sand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg></div>
+            <h3>Impact Tracker</h3>
+            <p>Estimates energy, carbon and water per request from 81 profiled models.</p>
+          </article>
+          <article class="module reveal">
+            <div class="ico ico-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg></div>
+            <h3>Eco-Budget</h3>
+            <p>Monthly limits for energy, carbon and water, with early warnings.</p>
+          </article>
+          <article class="module reveal">
+            <div class="ico ico-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+            <h3>What-if Simulator</h3>
+            <p>Compare routing strategies with a transparent formula before you change anything.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== BÉNÉFICES ===================== -->
+    <section class="section">
+      <div class="l-container">
+        <div class="benefits">
+          <article class="benefit b1 reveal">
+            <div class="kicker">Less energy</div>
+            <h3>0.55 Wh instead of 12.5 Wh</h3>
+            <p>Median energy of a light-tier model versus a powerful-tier model for a 1,000-token reply. Simple requests do not need the heavy tier.</p>
+          </article>
+          <article class="benefit b2 reveal">
+            <div class="kicker">Less carbon</div>
+            <h3>0.18 g instead of 4.2 g CO₂e</h3>
+            <p>Same comparison in carbon. Each request routed down a tier avoids most of its footprint — water follows the same curve.</p>
+          </article>
+          <article class="benefit b3 reveal">
+            <div class="kicker">Smarter AI</div>
+            <h3>Quality floors, per task</h3>
+            <p>Coding, reasoning and writing each have their own benchmark threshold. Hard tasks still get strong models — automatically.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== FONCTIONNEMENT ===================== -->
+    <section class="section solution" id="how">
+      <div class="l-container">
+        <div class="section-head reveal">
+          <div class="kicker">How it works</div>
+          <h2>Four steps, a few milliseconds.</h2>
+          <p>The routing decision happens before any model is called, so the savings start with the very first token.</p>
+        </div>
+        <div class="how-visual-wrap">
+        <!-- Illustration : un prompt est routé vers un niveau de modèle selon sa complexité -->
+        <div class="route-visual reveal how-visual" aria-label="Illustration: prompts are routed to light, medium or powerful models">
+          <svg viewBox="0 0 520 380" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="routerGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#334831"/><stop offset="1" stop-color="#1f2a22"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Chemins de base -->
+            <path class="flow-path" d="M170 70 C 210 70, 215 190, 250 190"/>
+            <path class="flow-path" d="M170 190 L 250 190"/>
+            <path class="flow-path" d="M170 310 C 210 310, 215 190, 250 190"/>
+            <path class="flow-path" d="M330 190 C 370 190, 370 75, 400 75"/>
+            <path class="flow-path" d="M330 190 L 400 190"/>
+            <path class="flow-path" d="M330 190 C 370 190, 370 305, 400 305"/>
+
+            <!-- Chemins actifs (animés par landing.js) -->
+            <g id="activeRoutes">
+              <path class="flow-active" data-route="0" stroke="#617b40" d="M170 70 C 210 70, 215 190, 250 190 M330 190 C 370 190, 370 75, 400 75"/>
+              <path class="flow-active" data-route="1" stroke="#0993c1" d="M170 190 L 250 190 M330 190 L 400 190" opacity="0"/>
+              <path class="flow-active" data-route="2" stroke="#6e4630" d="M170 310 C 210 310, 215 190, 250 190 M330 190 C 370 190, 370 305, 400 305" opacity="0"/>
+            </g>
+
+            <!-- Prompts -->
+            <g font-family="Segoe UI, system-ui, sans-serif">
+              <g class="prompt-card" data-card="0">
+                <rect x="14" y="40" width="156" height="60" rx="14" fill="#fdf9f3" stroke="#e7e2d8"/>
+                <text x="28" y="64" font-size="11" fill="#7a857d" font-weight="700">SIMPLE</text>
+                <text x="28" y="84" font-size="12.5" fill="#1f2a22">“Fix the typos in…”</text>
+              </g>
+              <g class="prompt-card" data-card="1">
+                <rect x="14" y="160" width="156" height="60" rx="14" fill="#fdf9f3" stroke="#e7e2d8"/>
+                <text x="28" y="184" font-size="11" fill="#7a857d" font-weight="700">MEDIUM</text>
+                <text x="28" y="204" font-size="12.5" fill="#1f2a22">“Summarize this report”</text>
+              </g>
+              <g class="prompt-card" data-card="2">
+                <rect x="14" y="280" width="156" height="60" rx="14" fill="#fdf9f3" stroke="#e7e2d8"/>
+                <text x="28" y="304" font-size="11" fill="#7a857d" font-weight="700">COMPLEX</text>
+                <text x="28" y="324" font-size="12.5" fill="#1f2a22">“Prove this theorem…”</text>
+              </g>
+
+              <!-- Routeur -->
+              <g class="pulse">
+                <rect x="250" y="150" width="80" height="80" rx="22" fill="url(#routerGrad)"/>
+                <path d="M272 198 c 8 -22, 30 -26, 38 -20 c -6 4, -10 10, -12 18 c -6 -6, -16 -4, -26 2 z" fill="#f7c799"/>
+                <path d="M276 204 q 14 -10 30 -24" stroke="#0993c1" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </g>
+              <text x="290" y="252" font-size="11" text-anchor="middle" fill="#4c5a50" font-weight="700">LABIB</text>
+
+              <!-- Niveaux de modèles (valeurs : médianes du dataset, réponse de 1 000 tokens) -->
+              <g>
+                <rect x="400" y="45" width="108" height="60" rx="14" fill="#fff" stroke="#617b40" stroke-width="1.5"/>
+                <text x="414" y="69" font-size="12.5" font-weight="700" fill="#1f2a22">Light</text>
+                <text x="414" y="89" font-size="11" fill="#4f6d34">≈ 0.55 Wh</text>
+              </g>
+              <g>
+                <rect x="400" y="160" width="108" height="60" rx="14" fill="#fff" stroke="#0993c1" stroke-width="1.5"/>
+                <text x="414" y="184" font-size="12.5" font-weight="700" fill="#1f2a22">Medium</text>
+                <text x="414" y="204" font-size="11" fill="#07769c">≈ 3.7 Wh</text>
+              </g>
+              <g>
+                <rect x="400" y="275" width="108" height="60" rx="14" fill="#fff" stroke="#6e4630" stroke-width="1.5"/>
+                <text x="414" y="299" font-size="12.5" font-weight="700" fill="#1f2a22">Powerful</text>
+                <text x="414" y="319" font-size="11" fill="#6e4630">≈ 12.5 Wh</text>
+              </g>
+            </g>
+          </svg>
+          <p class="small muted" style="margin:.4rem .4rem 0">Energy per 1,000-token reply — median of each model tier in the MindShift 3.0 dataset.</p>
+        </div>
+        </div>
+        <div class="steps">
+          <article class="step reveal"><h3>Read the request</h3><p>Detect the task type, signs of code, maths or multi-step reasoning, and the expected reply length.</p></article>
+          <article class="step reveal"><h3>Estimate the need</h3><p>Turn those signals into a complexity level and a minimum benchmark score for that task.</p></article>
+          <article class="step reveal"><h3>Pick the lightest fit</h3><p>Among models that clear the bar, choose the one with the smallest footprint — locally or in the cloud.</p></article>
+          <article class="step reveal"><h3>Verify &amp; escalate</h3><p>The Quality Guardian checks the answer and escalates one tier only when needed.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CTA FINAL ===================== -->
+    <section class="section">
+      <div class="l-container">
+        <div class="final-cta reveal">
+          <div>
+            <h2>Route your next prompt the sustainable way.</h2>
+            <p>Open the interactive prototype, paste any request and see which model LABIB would choose — and what it saves.</p>
+            <div class="hero-ctas" style="margin-bottom:0">
+              <a class="btn btn-accent" href="app.html#router">Try LABIB</a>
+              <a class="btn btn-ghost" href="app.html#whatif">Open the simulator</a>
+            </div>
+          </div>
+          <img src="assets/labib.png" alt="">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="l-footer">
+    <div class="l-container">
+      <span>© 2026 LABIB · Hackathon prototype — MindShift 3.0</span>
+      <span>Impact figures are dataset-based estimates. The prototype does not call any LLM API.</span>
+    </div>
+  </footer>
+
+  <!-- three.js (CDN) pour la planète 3D ; sans connexion, un repli CSS s'affiche -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="hero3d.js"></script>
+  <script src="landing.js"></script>
+</body>
+</html>

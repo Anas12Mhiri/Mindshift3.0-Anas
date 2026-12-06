@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LABIB — Dashboard</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== BARRE LATÉRALE ===================== -->
+  <aside class="sidebar" id="sidebar" aria-label="Application navigation">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><img src="assets/labib-head.png" alt=""></span>
+      <span>LABIB<b>.</b></span>
+    </a>
+    <nav class="nav-group">
+      <div class="nav-label">Workspace</div>
+      <button class="nav-item" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        Overview
+      </button>
+      <button class="nav-item" data-view="router">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6l4 6h6M4 18h6l4-6"/><circle cx="20" cy="12" r="1.5"/></svg>
+        Smart Router <span class="tag">Core</span>
+      </button>
+      <button class="nav-item" data-view="guardian">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+        Quality Guardian
+      </button>
+      <div class="nav-label">Sustainability</div>
+      <button class="nav-item" data-view="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>
+        Impact Analytics
+      </button>
+      <button class="nav-item" data-view="budget">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>
+        Eco-Budget
+      </button>
+      <button class="nav-item" data-view="whatif">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        What-if Simulator
+      </button>
+      <div class="nav-label">System</div>
+      <button class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        Settings
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <b>Demo mode</b>
+      <p>Traffic is simulated. Model impacts come from the MindShift dataset.</p>
+      <img src="assets/labib.png" alt="">
+    </div>
+  </aside>
+
+  <!-- ===================== CONTENU PRINCIPAL ===================== -->
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+      <div>
+        <div class="crumb">LABIB / <span id="crumbName">Overview</span></div>
+        <h1 id="viewTitle">Overview</h1>
+      </div>
+      <div class="topbar-right">
+        <span class="badge badge-demo">Demo data</span>
+        <button class="btn btn-ghost btn-sm" id="aboutDataBtn">About the data</button>
+        <button class="btn btn-primary btn-sm" data-goto="router">New request</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ============ OVERVIEW ============ -->
+      <section class="view" id="view-overview" aria-labelledby="viewTitle">
+        <div class="view-intro">
+          <p>Last 30 days of simulated traffic, priced with per-model impacts from the dataset. The baseline sends every request to <b id="ovBaselineName">GPT-5 (high)</b>.</p>
+          <span class="badge badge-demo">Simulated traffic · dataset-based impacts</span>
+        </div>
+        <div class="grid grid-4" id="ovKpis"></div>
+        <div class="grid grid-main" style="margin-top:1.2rem">
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Carbon over time</h3><p>Daily estimated emissions — LABIB vs baseline</p></div>
+              <span class="badge badge-demo">Demo</span>
+            </div>
+            <div class="chart" id="ovLine"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Model usage</h3><p>Share of requests by model tier</p></div>
+            </div>
+            <div id="ovDonut"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1.2rem">
+          <div class="card-head">
+            <div><h3>Recent routing decisions</h3><p>Your live Smart Router runs appear first</p></div>
+            <button class="btn btn-ghost btn-sm" data-goto="router">Route a request</button>
+          </div>
+          <div class="table-wrap"><table id="ovTable"></table></div>
+        </div>
+      </section>
+
+      <!-- ============ SMART ROUTER ============ -->
+      <section class="view" id="view-router">
+        <div class="view-intro">
+          <p>Write a request. Labib estimates what it needs, then routes it to the lightest model that clears the quality bar — on your PC or in a datacenter.</p>
+          <span class="badge badge-demo" id="routerModeBadge">Simulation — no LLM API is called</span>
+        </div>
+
+        <div class="router-stack">
+          <!-- ===== Une seule case : statut de Labib + saisie de la requête ===== -->
+          <div class="card router-console">
+            <div class="card-head">
+              <div><h3>Labib's status</h3><p>Where your request is processed, and by which model</p></div>
+              <div class="mode-switch">
+                <div class="seg" id="modeSeg" role="group" aria-label="Execution mode">
+                  <button type="button" data-mode="sim" aria-pressed="true">Simulation</button>
+                  <button type="button" data-mode="live">Live backend</button>
+                </div>
+                <span class="badge" id="backendBadge">Backend: not checked</span>
+              </div>
+            </div>
+
+            <div class="labib-stage" id="labibStage" data-state="idle" data-dir="none">
+              <div class="dest dest-local" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+                <b>Your PC</b><small>Local</small>
+              </div>
+              <div class="labib-center">
+                <div class="labib-body">
+                  <div class="labib-bubbles" aria-hidden="true"><i></i><i></i><span><em></em><em></em><em></em></span></div>
+                  <div class="labib-sweat" aria-hidden="true"></div>
+                  <div class="labib-leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                  <img class="labib-img" src="assets/labib.png" alt="">
+                </div>
+                <div class="labib-shadow" aria-hidden="true"></div>
+                <div class="labib-pill" role="status" aria-live="polite">
+                  <b>Labib</b>
+                  <span class="labib-status" id="labibStatus">Ready — waiting for a request</span>
+                </div>
+              </div>
+              <div class="dest dest-cloud" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="5" rx="1.5"/><rect x="4" y="10" width="16" height="5" rx="1.5"/><rect x="4" y="17" width="16" height="4" rx="1.5"/><path d="M8 5.5h.01M8 12.5h.01M8 19h.01"/></svg>
+                <b>Datacenter</b><small>Cloud</small>
+              </div>
+            </div>
+            <div class="labib-model" id="labibModel">No model selected yet.</div>
+
+            <!-- Saisie de la requête, dans la même case -->
+            <form id="routerForm" class="console-form" novalidate>
+              <label class="field" for="promptInput">Your request</label>
+              <textarea id="promptInput" placeholder="e.g. Summarize this meeting transcript in five bullet points…" aria-describedby="promptHelp"></textarea>
+              <div class="console-row">
+                <div id="promptHelp" class="hint"><span id="charCount">0</span> characters · try an example:</div>
+                <div class="examples" id="examples"></div>
+              </div>
+
+              <div class="console-grid">
+                <div>
+                  <span class="field" id="catLabel">Task category</span>
+                  <div class="chips" id="categoryChips" role="group" aria-labelledby="catLabel"></div>
+                </div>
+                <div>
+                  <label class="field" for="priorityRouter">Priority</label>
+                  <select id="priorityRouter">
+                    <option value="eco">Lowest footprint</option>
+                    <option value="balanced">Balanced (footprint + speed)</option>
+                    <option value="quality">Best quality within bar</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field" for="lengthRouter">Reply length</label>
+                  <select id="lengthRouter">
+                    <option value="auto">Auto-detect</option>
+                    <option value="300">Short (~300 tokens)</option>
+                    <option value="1000">Medium (~1,000)</option>
+                    <option value="1500">Long (~1,500)</option>
+                    <option value="2000">Extra long (~2,000)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="console-actions">
+                <button type="submit" class="btn btn-primary" id="routeBtn">Analyze &amp; Route</button>
+                <button type="button" class="btn btn-ghost" id="clearBtn">Clear</button>
+                <p class="hint" id="formMsg" role="status"></p>
+                <div class="labib-preview">
+                  <span class="hint">Preview a state:</span>
+                  <div class="chips" id="labibPreview" role="group" aria-label="Preview Labib states"></div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Résultat détaillé : apparaît sous la case après l'analyse -->
+          <div class="card" id="routerResult" aria-live="polite" hidden></div>
+        </div>
+      </section>
+
+      <!-- ============ QUALITY GUARDIAN ============ -->
+      <section class="view" id="view-guardian">
+        <div class="view-intro">
+          <p>After the first answer, the Guardian checks it against a quality threshold. If it falls short, the request is escalated to the next adequate model — and only then.</p>
+          <span class="badge badge-demo">Simulated quality scores</span>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem">
+          <div class="card-head">
+            <div><h3>Choose a scenario</h3><p>Use your last Smart Router run or a ready-made case</p></div>
+          </div>
+          <div class="chips" id="guardianScenarios" role="group" aria-label="Guardian scenarios"></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-head"><div><h3>Response check</h3><p id="gSubtitle">—</p></div><span id="gStatus"></span></div>
+            <div class="gauge-wrap">
+              <div class="gauge" id="gGauge"></div>
+              <div id="gDetails"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>What escalation costs</h3><p>Estimated impact of this request, per path</p></div></div>
+            <div id="gCost"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1.2rem">
+          <div class="card-head"><div><h3>Escalation flow</h3><p>How LABIB handles this request step by step</p></div></div>
+          <div class="escalation" id="gFlow"></div>
+          <p class="disclaimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            In this prototype the quality score is simulated from the model's benchmark score for the task, minus a penalty for complexity. A production system would use an evaluator model or task-specific checks.</p>
+        </div>
+      </section>
+
+      <!-- ============ IMPACT ANALYTICS ============ -->
+      <section class="view" id="view-analytics">
+        <div class="view-intro">
+          <p>Explore the simulated traffic and compare models on their dataset-based footprint.</p>
+          <span class="badge badge-demo">Simulated traffic · dataset-based impacts</span>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem">
+          <div class="form-row">
+            <div>
+              <span class="field">Date range</span>
+              <div class="seg" id="rangeSeg" role="group" aria-label="Date range">
+                <button type="button" data-range="7">7 days</button>
+                <button type="button" data-range="14">14 days</button>
+                <button type="button" data-range="30" aria-pressed="true">30 days</button>
+              </div>
+            </div>
+            <div>
+              <label class="field" for="modelFilter">Model</label>
+              <select id="modelFilter"></select>
+            </div>
+            <div>
+              <span class="field">Metric</span>
+              <div class="seg" id="metricSeg" role="group" aria-label="Metric">
+                <button type="button" data-metric="E">Energy</button>
+                <button type="button" data-metric="C" aria-pressed="true">Carbon</button>
+                <button type="button" data-metric="W">Water</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-3" id="anKpis"></div>
+        <div class="card" style="margin-top:1.2rem">
+          <div class="card-head"><div><h3 id="anLineTitle">Impact over time</h3><p>LABIB vs baseline on the same requests</p></div><span class="badge badge-demo">Demo</span></div>
+          <div class="chart" id="anLine"></div>
+        </div>
+        <div class="card" style="margin-top:1.2rem">
+          <div class="card-head">
+            <div><h3>Model-by-model footprint</h3><p>Per request, 1,000-token reply — median of unique measurements</p></div>
+            <span class="badge badge-data">Dataset estimate</span>
+          </div>
+          <div id="anBars"></div>
+        </div>
+      </section>
+
+      <!-- ============ ECO-BUDGET ============ -->
+      <section class="view" id="view-budget">
+        <div class="view-intro">
+          <p>Set monthly limits. LABIB tracks consumption to date, projects the end of the month and warns you before a limit is reached.</p>
+          <span class="badge badge-demo">Day 22 of 30 · simulated consumption</span>
+        </div>
+        <div class="grid grid-main">
+          <div class="card">
+            <div class="card-head"><div><h3>Budget status</h3><p>Consumption to date and end-of-month projection</p></div></div>
+            <div class="grid" id="budgetBars" style="gap:1.6rem"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Monthly limits</h3><p>Saved in this browser</p></div></div>
+            <form id="budgetForm" class="grid" style="gap:1rem" novalidate>
+              <div><label class="field" for="bE">Energy budget <span class="hint">(kWh / month)</span></label><input type="number" id="bE" min="1" step="1"></div>
+              <div><label class="field" for="bC">Carbon budget <span class="hint">(kg CO₂e / month)</span></label><input type="number" id="bC" min="1" step="1"></div>
+              <div><label class="field" for="bW">Water budget <span class="hint">(litres / month)</span></label><input type="number" id="bW" min="1" step="1"></div>
+              <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+                <button class="btn btn-primary" type="submit">Save budgets</button>
+                <button class="btn btn-ghost" type="button" id="budgetReset">Reset to suggested</button>
+              </div>
+              <p class="hint" id="budgetMsg" role="status"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ WHAT-IF ============ -->
+      <section class="view" id="view-whatif">
+        <div class="view-intro">
+          <p>Change how requests are split between model tiers. The three shares always add up to 100 %. Results update instantly.</p>
+          <span class="badge badge-data">Tier factors from the dataset</span>
+        </div>
+        <div class="grid grid-main">
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Routing mix</h3><p>Share of monthly requests per tier</p></div>
+              <div class="presets" id="presets"></div>
+            </div>
+            <div class="mix" id="mix"></div>
+            <div class="stack" id="mixStack" style="margin-top:1.2rem" aria-hidden="true"></div>
+            <div class="form-row" style="margin-top:1.4rem">
+              <div><label class="field" for="volume">Requests per month</label><input type="number" id="volume" min="1000" step="1000" value="1000000"></div>
+              <div>
+                <label class="field" for="baselineMix">Compare with</label>
+                <select id="baselineMix">
+                  <option value="powerful">100 % powerful tier</option>
+                  <option value="medium">100 % medium tier</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Before / after</h3><p id="wiSubtitle">Monthly estimate</p></div></div>
+            <div class="saving-banner" id="wiBanner"></div>
+            <div class="ba-grid" id="wiBA"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1.2rem">
+          <div class="card-head"><div><h3>How it is calculated</h3><p>Transparent formula — every number traceable to the dataset</p></div></div>
+          <div class="formula" id="formula"></div>
+          <p class="disclaimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            These are estimates, not measured savings. The simulator does not model answer quality: moving hard requests to lighter tiers may lower quality — that is what the Quality Guardian is for.</p>
+        </div>
+      </section>
+
+      <!-- ============ SETTINGS ============ -->
+      <section class="view" id="view-settings">
+        <div class="view-intro"><p>Tune how LABIB decides. Settings are saved in this browser.</p></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-head"><div><h3>Routing policy</h3><p>Used by the Smart Router and the Quality Guardian</p></div></div>
+            <div class="grid" style="gap:1.2rem">
+              <div>
+                <label class="field" for="sThreshold">Quality threshold: <b id="sThresholdVal">70</b> / 100</label>
+                <input type="range" id="sThreshold" min="50" max="90" step="1">
+                <div class="hint">Hard requests need at least this % of the best score available on the task's benchmark (medium requests: 20 points less; simple requests: fast models only). The Quality Guardian uses the same value as its pass mark.</div>
+              </div>
+              <div>
+                <label class="field" for="sPriority">Default priority</label>
+                <select id="sPriority">
+                  <option value="eco">Lowest footprint</option>
+                  <option value="balanced">Balanced (footprint + speed)</option>
+                  <option value="quality">Best quality within bar</option>
+                </select>
+              </div>
+              <div>
+                <label class="field" for="sBaseline">Baseline (“strong alternative”) model</label>
+                <select id="sBaseline"></select>
+              </div>
+              <div>
+                <label class="field" for="sBackend">Backend URL <span class="hint">(LABIB FastAPI)</span></label>
+                <div style="display:flex;gap:.5rem"><input type="text" id="sBackend" spellcheck="false"><button type="button" class="btn btn-ghost btn-sm" id="testBackend">Test</button></div>
+                <div class="hint" id="backendTestMsg">Used by the “Live backend” mode of the Smart Router.</div>
+              </div>
+              <div>
+                <label class="field" for="sLocal">Local execution</label>
+                <select id="sLocal">
+                  <option value="allow">Allow local models for simple tasks</option>
+                  <option value="deny">Cloud only</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Display &amp; data</h3><p>Transparency options</p></div></div>
+            <label class="switch"><span><b>Show “Demo data” badges</b><br><span class="hint">Recommended for presentations</span></span><input type="checkbox" id="sBadges"></label>
+            <label class="switch"><span><b>Show dataset sources under results</b><br><span class="hint">Displays where each number comes from</span></span><input type="checkbox" id="sSources"></label>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem">
+              <button class="btn btn-primary" id="saveSettings">Save settings</button>
+              <button class="btn btn-ghost" id="resetAll">Reset demo &amp; settings</button>
+            </div>
+            <p class="hint" id="settingsMsg" role="status" style="margin-top:.6rem"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Modale « À propos des données » -->
+<div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="modal">
+    <h2 id="aboutTitle">About the data</h2>
+    <ul id="aboutList"></ul>
+    <div class="modal-actions"><button class="btn btn-primary" id="aboutClose">Got it</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="api.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
