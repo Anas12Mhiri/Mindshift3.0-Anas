@@ -59,7 +59,7 @@ Set `CLOUD_API_KEY` in your local `.env`. Set `CLOUD_BASE_URL` for another OpenA
 
 ### Clustering and storage
 
-`data/` bundles these files from the repository's `outputs/`. Copy all five from the same export when retraining.
+The backend loads the files below from `data/`. To refresh them, regenerate the exports in `outputs/` and copy all five from the same notebook run. [Clustering notebook](../notebooks/02_clustering_and_analysis.ipynb)
 
 - `model_profiles.csv` and `cluster_profiles.csv` supply the scenario-level estimates and cluster medians.
 - `clustering_preprocessing.joblib` and `clustering_model.joblib` apply the fitted transformation and clustering. The input columns are energy in Wh, Artificial Analysis Intelligence Index, first-answer-token latency in seconds, and tokens per second, in that order.

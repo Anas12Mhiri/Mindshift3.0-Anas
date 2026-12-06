@@ -4,3 +4,10 @@ Data/
 __pycache__/
 .pytest_cache/
 /labib_backend/*.db*
+
+# Clustering exports already bundled in labib_backend/data/
+/outputs/cluster_assignments.csv
+/outputs/cluster_profiles.csv
+/outputs/clustering_model.joblib
+/outputs/clustering_preprocessing.joblib
+/outputs/model_profiles.csv
